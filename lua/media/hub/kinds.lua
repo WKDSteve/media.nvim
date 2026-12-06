@@ -33,7 +33,7 @@ local M = {}
 --- What a path is, for the dashboard's purposes.
 ---
 --- `"other"` is a real answer, not a failure: a scan of a directory sees
---- source files and READMEs, and the honest thing is to say they are not this
+--- source files and READMEs, and the correct thing is to say they are not this
 --- plugin's business rather than to guess a kind for them.
 ---@alias Media.Hub.Kind "image"|"pdf"|"audio"|"video"|"other"
 

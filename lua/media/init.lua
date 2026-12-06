@@ -18,7 +18,7 @@
 --- terminal Neovim can: the only image protocol that reaches the terminal from
 --- inside Neovim carries a whole picture per write and has no notion of a
 --- frame, and Neovim repaints over anything drawn between its own redraws.
---- `media.play` hands the file to something that can, and that is the honest
+--- `media.play` hands the file to something that can, and that is the correct
 --- end of it. What does move the line is a consumer that draws text: hover.nvim
 --- asks for a run of stills through `frames()` and paints them as coloured
 --- blocks, driving the sound through `core.audio`'s mpv handle. Block graphics

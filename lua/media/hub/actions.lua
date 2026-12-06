@@ -13,7 +13,7 @@
 ---
 --- **One progress handle over the whole batch, not one per file.** The shape
 --- is `language.translate.files`' own (`process`, a `step()` recursion,
---- `update{ text, current, total }`, one `finish`) — and the ratio is honest
+--- `update{ text, current, total }`, one `finish`) — and the ratio is accurate
 --- here in a way it is not inside a single transcription: *files done of files
 --- asked* has a real denominator, where "38% through this audio" would be a
 --- guess. The same reasoning that kept a percentage off the single-run
@@ -169,7 +169,7 @@ local MIXED = {
 ---
 --- One kind is its own table, unchanged. Several kinds get the two routes that
 --- mean the same thing everywhere: to a sidecar, or to a buffer. Subtitles are
---- not among them, because a set containing an image has no honest `.srt`.
+--- not among them, because a set containing an image has no accurate `.srt`.
 ---@param entries Media.Hub.Entry[]
 ---@return Media.Hub.Action[]
 ---@return Media.Hub.Kind|nil kind  # nil when the set spans more than one

@@ -395,7 +395,7 @@ end
 ---@internal
 --- The progress indicator for one batch.
 ---
---- The `current`/`total` ratio is honest here in a way it is not inside a
+--- The `current`/`total` ratio is accurate here in a way it is not inside a
 --- single transcription: *files done of files asked* has a real denominator,
 --- where "38% through this audio" would be a guess. The same reasoning that
 --- kept a percentage off the single-run indicator is what puts one on this.

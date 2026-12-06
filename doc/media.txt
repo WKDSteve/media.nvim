@@ -418,7 +418,7 @@ terminal from inside Neovim carries a whole picture per write and has no
 notion of a frame, and Neovim repaints over anything drawn between its own
 redraws.
 
-There are two honest answers. `media.frames()` + `media.audio()` feed a
+There are two accurate answers. `media.frames()` + `media.audio()` feed a
 consumer that draws block graphics into a buffer (hover.nvim's video hover):
 text, so it survives every redraw. It is smooth on a fast terminal; where the
 editor's own redraw is the bottleneck it is a slideshow, and tuning the paint

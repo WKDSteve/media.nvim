@@ -2,7 +2,7 @@
 ---@brief Hand a file to something that can actually play it.
 ---@description
 --- This plugin renders stills; it does not play anything, and inside a terminal
---- Neovim nothing can. The honest end of the feature is therefore a handoff,
+--- Neovim nothing can. The correct end of the feature is therefore a handoff,
 --- and it is worth having here rather than in every consumer because two of the
 --- three things it has to get right are not obvious.
 ---

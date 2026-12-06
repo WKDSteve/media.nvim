@@ -233,7 +233,7 @@ function M.start(path, opts, callback)
   -- **A fresh pipe per attempt, and that is the fix rather than the style.**
   -- Retrying `connect` on a `uv_pipe_t` that has already failed once returns
   -- `EBUSY` on Windows, forever: the handle is spent, not idle. Reusing one
-  -- meant the first attempt failed with the honest "the socket is not there
+  -- meant the first attempt failed with the correct "the socket is not there
   -- yet" and all thirty-nine after it failed with EBUSY -- so the handle never
   -- came up at all, `state.audio` stayed nil, and mpv played on with nothing
   -- able to pause, seek or stop it. Measured 2026-09-08.

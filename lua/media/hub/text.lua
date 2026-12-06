@@ -353,7 +353,7 @@ end
 ---@internal
 --- The sidecar document for an OCR or extraction result.
 ---
---- The same shape and the same honesty as `media.output.sidecar.content`: a
+--- The same shape and the same accuracy as `media.output.sidecar.content`: a
 --- title, a line saying what made this and when, and an instruction to correct
 --- the sidecar rather than the source. The wording differs per kind because the
 --- failure modes do — a misread word and an unreadable page are not the same
