@@ -1,6 +1,6 @@
 -- media.core.play: the argument validation and configured-player resolution
 -- that run before anything is actually spawned. `vim.system` itself is never
--- exercised here — the whole point of `M.play` is that the player outlives
+-- exercised here — the point of `M.play` is that the player outlives
 -- the call, and a test that actually launched one would leak a process.
 ---@diagnostic disable: need-check-nil
 

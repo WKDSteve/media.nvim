@@ -69,7 +69,7 @@ end
 --- The argv that stops the tree rooted at `pid` on Windows.
 ---
 --- Pure and public so the flags are assertable without spawning anything.
---- `/T` is the whole point — it takes the children with it — and `/F` is what
+--- `/T` is the point — it takes the children with it — and `/F` is what
 --- makes it work on a process that is not cooperating with a close request.
 ---@param pid integer
 ---@return string[]

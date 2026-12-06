@@ -142,7 +142,7 @@ return function(H)
   H.eq(vim.fn.strchars(cut), vim.fn.strchars(cut), "and stays valid UTF-8")
   H.match(cut, "datei%.png$", "")
 
-  -- The whole point: with one outlier in the list, every row still fits.
+  -- The point: with one outlier in the list, every row still fits.
   local wide = {
     { path = "/r/a", name = long, kind = "video", status = "missing" },
     { path = "/r/b", name = "short.mp4", kind = "video", status = "missing" },

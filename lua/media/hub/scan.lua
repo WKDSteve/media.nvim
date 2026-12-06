@@ -23,7 +23,7 @@
 --- without blocking, for whatever has already been probed; the rest is filled
 --- in by the view, lazily, or not at all.
 ---
---- **"stale" stays a distinct state from "missing", which is the whole point.**
+--- **"stale" stays a distinct state from "missing", which is the point.**
 --- The precedent this rule comes from — `casedesk.nvim`'s `ocr.is_stale`, and
 --- `media.output.sidecar.is_stale` — answers a *boolean*, and both callers are
 --- right to: they are deciding whether to re-run, and "missing" and "stale"

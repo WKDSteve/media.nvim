@@ -139,7 +139,7 @@ return function(H)
     H.ok(#clean_paths > 0, "a real, readable directory still walks normally")
     H.eq(#clean_dirs, 0, "and reports nothing unreadable")
 
-    -- ── the three-way status, which is the whole point of the column ────
+    -- ── the three-way status, which is the point of the column ────
     local status, sidecar, age = scan.status(root .. "/talks/standup.mp4")
     H.eq(status, "missing", "no sidecar at all is `missing` — a job not yet done")
     H.eq(sidecar, root .. "/talks/standup.mp4.transcript.md", "named so a row can say where")

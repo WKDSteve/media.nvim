@@ -115,7 +115,7 @@ local PHASE_TEXT = {
 --- reports which step it is on and nothing more, so a headless consumer
 --- (`hover.nvim` asking for a transcript in the background) does not inherit a
 --- float somebody else's `:Media transcribe` wanted. The UI lives here,
---- where the UI is the whole point.
+--- where the UI is the point.
 ---
 --- **No percentage, deliberately.** whisper.cpp reports no progress of its
 --- own, and a figure derived from the audio duration would be calibrated to

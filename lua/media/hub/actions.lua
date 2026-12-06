@@ -150,7 +150,7 @@ end
 --- The kind-agnostic actions, for a marked set that spans several kinds.
 ---
 --- `media.hub.text` routes per file, so these run the right tool on each row
---- without caring what it is — which is the whole point of `:Media text`, one
+--- without caring what it is — which is the point of `:Media text`, one
 --- level up.
 ---@type Media.Hub.Action[]
 local MIXED = {
