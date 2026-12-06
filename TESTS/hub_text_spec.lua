@@ -300,7 +300,7 @@ return function(H)
     H.match(
       written,
       "Recognition errors are possible",
-      "with the same honesty the transcript one has"
+      "with the same accuracy the transcript one has"
     )
     H.match(written, "recognised words", "and the text itself")
     os.remove(tmp .. ".ocr.md")

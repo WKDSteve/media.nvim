@@ -98,7 +98,7 @@ return function(H)
   H.eq(#mixed_list, 2, "and gets the two routes that mean the same thing everywhere")
   H.ok(has(mixed_list, "text_sidecar"), "to a sidecar")
   H.ok(has(mixed_list, "text_buffer"), "or to a buffer")
-  H.falsy(has(mixed_list, "srt"), "but never subtitles — a set with an image has no honest .srt")
+  H.falsy(has(mixed_list, "srt"), "but never subtitles — a set with an image has no valid .srt")
 
   local empty_list = actions.for_entries({})
   H.eq(#empty_list, 0, "no entries is no actions, not an error")
