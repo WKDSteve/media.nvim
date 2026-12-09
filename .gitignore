@@ -10,3 +10,6 @@ docs/map/
 
 # Generated :helptags index (regenerate with :helptags doc/).
 doc/tags
+
+# Agent worktrees (marksman reads only .gitignore)
+.claude/worktrees/
