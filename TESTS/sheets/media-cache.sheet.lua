@@ -16,6 +16,8 @@ return {
   steps = {
     {
       lua = [[dofile(vim.fn.getcwd() .. "/TESTS/sheets/_helpers.lua"); _G.boot()]],
+      -- ffmpeg makes a video in this call: seconds on a loaded machine, more than the RPC limit of 10 s
+      timeout = 30000,
       note = "the test video, the cache in a temp directory (XDG_CACHE_HOME)",
     },
 

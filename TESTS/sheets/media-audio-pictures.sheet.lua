@@ -16,7 +16,11 @@ return {
     },
   },
   steps = {
-    { lua = [[dofile(vim.fn.getcwd() .. "/TESTS/sheets/_helpers.lua"); _G.boot()]] },
+    {
+      lua = [[dofile(vim.fn.getcwd() .. "/TESTS/sheets/_helpers.lua"); _G.boot()]],
+      -- ffmpeg makes a video in this call: seconds on a loaded machine, more than the RPC limit of 10 s
+      timeout = 30000,
+    },
 
     -- the two pictures of the sound track
     { keys = ":Media waveform<CR>" },
@@ -52,6 +56,8 @@ return {
     -- a video without a sound track
     {
       lua = [[_G.forget(); _G.silent = _G.make_silent_video(); vim.cmd("edit " .. vim.fn.fnameescape(_G.silent))]],
+      -- ffmpeg makes a video in this call: seconds on a loaded machine, more than the RPC limit of 10 s
+      timeout = 30000,
       note = "a video with no sound track, as the current buffer",
     },
     { keys = ":Media waveform<CR>" },

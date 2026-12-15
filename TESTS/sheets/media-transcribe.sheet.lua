@@ -21,6 +21,8 @@ return {
   steps = {
     {
       lua = [[dofile(vim.fn.getcwd() .. "/TESTS/sheets/_helpers.lua"); _G.boot(); _G.whisper_stand_in()]],
+      -- ffmpeg makes a video in this call: seconds on a loaded machine, more than the RPC limit of 10 s
+      timeout = 30000,
       note = "the test video with a sine tone, whisper.cpp's run replaced by a stand-in",
     },
 

@@ -24,6 +24,8 @@ return {
   steps = {
     {
       lua = [[dofile(vim.fn.getcwd() .. "/TESTS/sheets/_helpers.lua"); _G.tree_boot({ video = true }); _G.watch_spawns()]],
+      -- ffmpeg makes a video in this call: seconds on a loaded machine, more than the RPC limit of 10 s
+      timeout = 30000,
       note = "the project recordings with a real test video, media.nvim, the own tree on the left",
     },
     {

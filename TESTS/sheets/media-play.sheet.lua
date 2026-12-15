@@ -20,6 +20,8 @@ return {
   steps = {
     {
       lua = [[dofile(vim.fn.getcwd() .. "/TESTS/sheets/_helpers.lua"); _G.boot(); package.loaded["media"].play = require("media.core.play").play; require("media").setup({ player = "mpv" })]],
+      -- ffmpeg makes a video in this call: seconds on a loaded machine, more than the RPC limit of 10 s
+      timeout = 30000,
       note = "the test video, the real :Media play (not the recorder of boot), player = mpv",
     },
 

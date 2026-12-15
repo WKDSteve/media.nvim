@@ -13,7 +13,11 @@ return {
     },
   },
   steps = {
-    { lua = [[dofile(vim.fn.getcwd() .. "/TESTS/sheets/_helpers.lua"); _G.boot()]] },
+    {
+      lua = [[dofile(vim.fn.getcwd() .. "/TESTS/sheets/_helpers.lua"); _G.boot()]],
+      -- ffmpeg makes a video in this call: seconds on a loaded machine, more than the RPC limit of 10 s
+      timeout = 30000,
+    },
     { keys = ":Media engines<CR>" },
     {
       expect = [[_G.noted("whisper_cpp") and _G.noted("faster_whisper") and _G.noted("openai_whisper")]],

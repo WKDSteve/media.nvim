@@ -16,7 +16,11 @@ return {
     },
   },
   steps = {
-    { lua = [[dofile(vim.fn.getcwd() .. "/TESTS/sheets/_helpers.lua"); _G.boot()]] },
+    {
+      lua = [[dofile(vim.fn.getcwd() .. "/TESTS/sheets/_helpers.lua"); _G.boot()]],
+      -- ffmpeg makes a video in this call: seconds on a loaded machine, more than the RPC limit of 10 s
+      timeout = 30000,
+    },
     { keys = ":Media frame at=1 width=200<CR>" },
     {
       wait = [[_G.shown ~= nil]],
