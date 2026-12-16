@@ -2,8 +2,7 @@
 --
 -- It calls setup(), which requires the binding modules that other specs assert
 -- are still untouched. testing.nvim runs every spec file in its own nvim
--- (`isolated = "file"` in .testing.lua), so that state never reaches them; the
--- standalone `TESTS/run.lua` runs this file after them for the same reason.
+-- (`isolated = "file"` in .testing.lua), so that state never reaches them.
 ---@diagnostic disable: need-check-nil
 
 ---@param H table

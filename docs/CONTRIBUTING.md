@@ -94,9 +94,7 @@ lines of the sheets (`testing sheets report`).
 The runner exits non-zero on any failure and prints which spec failed. Specs are
 discovered by name (`*_spec.lua`) and every spec file runs in its own nvim
 (`isolated = "file"` in `.testing.lua`), so the order does not matter and no spec
-sees the `setup()` state of another. `TESTS/run.lua` is no longer executed by
-testing.nvim; its list is only an order hint and the order of its standalone
-one-process loop (`config_spec.lua` first, `smoke_spec.lua` last).
+sees the `setup()` state of another. They run in discovery order (sorted by path).
 
 ### Live runs of a transcription engine
 

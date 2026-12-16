@@ -2,8 +2,7 @@
 -- assertion below only means anything the first time `M.get()` is ever called
 -- in this process, before `setup()` has run. testing.nvim runs every spec file
 -- in its own nvim (`isolated = "file"` in .testing.lua), so no other spec has
--- touched `media.config` yet; the standalone `TESTS/run.lua` keeps this file
--- first in its list for the same reason.
+-- touched `media.config` yet.
 ---@diagnostic disable: need-check-nil
 
 ---@param H table
