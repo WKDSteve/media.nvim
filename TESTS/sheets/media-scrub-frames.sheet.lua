@@ -60,28 +60,61 @@ return {
       note = "and the end is not the start again",
     },
 
-    -- prefetch: the next step is offered while the reader looks at this one
+    -- prefetch: the next step is offered while the reader looks at this one, with nobody listening
     {
-      lua = [[_G.pre = { png = nil }
-      require("media.core.frame").prefetch(_G.video, { at = "55%", width = 160 })
-      vim.wait(10)]],
-      note = "prefetch of the next step",
+      lua = [[_G.cache = vim.fs.dirname(_G.stills[0].png)
+      _G.pngs = function()
+        local out = {}
+        for name in vim.fs.dir(_G.cache) do
+          if name:find("%.png$") then out[name] = true end
+        end
+        return out
+      end
+      _G.before = _G.pngs()
+      _G.nbefore = vim.tbl_count(_G.before)
+      require("media.core.frame").prefetch(_G.video, { at = "55%", width = 160 })]],
+      note = "prefetch of the next step, no real call yet",
     },
     {
-      lua = [[_G.step(11, "55%")]],
-      note = "then the real call for the same offset",
+      wait = [[vim.tbl_count(_G.pngs()) == _G.nbefore + 1]],
+      timeout = 30000,
+      note = "the prefetch alone renders the file: one PNG more in the cache",
     },
+    {
+      lua = [[for name in pairs(_G.pngs()) do
+        if not _G.before[name] then
+          _G.pre = _G.cache .. "/" .. name
+        end
+      end
+      _G.pre_stat = vim.uv.fs_stat(_G.pre)
+      -- a second on, so that a render of the same file again would show in the mtime
+      vim.wait(1100)]],
+      note = "its path, size and mtime",
+    },
+    {
+      expect = [[_G.pre_stat ~= nil and _G.pre_stat.size > 0]],
+      note = "a real picture, not an empty file",
+    },
+
+    -- the real call for the same offset
+    { lua = [[_G.step(11, "55%")]], note = "then the real call for the same offset" },
     { wait = [[_G.stills[11] ~= nil]], timeout = 30000 },
     {
+      expect = [[_G.stills[11] ~= false and _G.stills[11].png == _G.pre]],
+      note = "it answers with the very file the prefetch rendered",
+    },
+    {
       expect = [[(function()
-        local dir = vim.fs.dirname(_G.stills[11].png)
-        local n = 0
-        for name in vim.fs.dir(dir) do
-          if name:find("%.png$") then n = n + 1 end
-        end
-        return _G.stills[11] ~= false and n == 12
+        local now = vim.uv.fs_stat(_G.pre)
+        return now.size == _G.pre_stat.size
+          and now.mtime.sec == _G.pre_stat.mtime.sec
+          and now.mtime.nsec == _G.pre_stat.mtime.nsec
       end)()]],
-      note = "the real call found the prefetched file: twelve PNGs in the cache, none twice",
+      note = "the file was not rendered again: same size, same mtime",
+    },
+    {
+      expect = [[vim.tbl_count(_G.pngs()) == _G.nbefore + 1]],
+      note = "and still one PNG more than before the prefetch, none twice",
     },
   },
   manual = {
