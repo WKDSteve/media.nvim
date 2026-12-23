@@ -66,7 +66,7 @@ return {
       _G.pngs = function()
         local out = {}
         for name in vim.fs.dir(_G.cache) do
-          if name:find("%.png$") then out[name] = true end
+          if name:find("%.png$") and not name:find(".tmp-", 1, true) then out[name] = true end
         end
         return out
       end
