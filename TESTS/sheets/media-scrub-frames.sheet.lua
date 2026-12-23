@@ -100,7 +100,7 @@ return {
     { lua = [[_G.step(11, "55%")]], note = "then the real call for the same offset" },
     { wait = [[_G.stills[11] ~= nil]], timeout = 30000 },
     {
-      expect = [[_G.stills[11] ~= false and _G.stills[11].png == _G.pre]],
+      expect = [[_G.stills[11] ~= false and vim.fs.normalize(_G.stills[11].png) == vim.fs.normalize(_G.pre)]],
       note = "it answers with the very file the prefetch rendered",
     },
     {
