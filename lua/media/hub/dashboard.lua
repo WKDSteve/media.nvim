@@ -608,6 +608,19 @@ function M.navigate(entry, id, winid)
 
   if id ~= "open_text" then return end
 
+  -- no transcript, but a translation of one: that is the text there is, and the reader is told which
+  if entry.status == "missing" and entry.translation_path then
+    local stale = entry.translation == "stale"
+    say(
+      "no transcript yet, this is the translation"
+        .. (stale and " — older than the file it describes" or ""),
+      stale and vim.log.levels.WARN or nil
+    )
+    close_dashboard(winid)
+    vim.cmd.edit(vim.fn.fnameescape(entry.translation_path))
+    return
+  end
+
   if entry.status == "missing" then
     say(
       ("no %s yet — press <CR> or pick an action to make one"):format(
