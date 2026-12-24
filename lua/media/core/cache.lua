@@ -118,6 +118,7 @@ end
 ---@field render fun(done: fun(err: string|nil), tmp: string): nil
 ---@field priority Media.Cache.Priority
 ---@field started boolean
+---@field abandoned boolean|nil  running, and everybody who waited for it gave up
 
 ---@type table<string, Media.Cache.Entry> keyed by output path
 local inflight = {}
@@ -202,8 +203,18 @@ local pump
 ---@return nil
 local function settle(out, tmp, err)
   local entry = inflight[out]
-  inflight[out] = nil
   running = math.max(0, running - 1)
+
+  -- Everybody had given up on this render and its process was stopped, and then somebody asked again
+  -- before it was gone: its end is not their answer, so it is rendered anew.
+  if err and entry and entry.abandoned and #entry.waiters > 0 then
+    uv.fs_unlink(tmp)
+    entry.abandoned, entry.started = false, false
+    table.insert(queued[entry.priority], out)
+    pump()
+    return
+  end
+  inflight[out] = nil
 
   -- The move onto `out` is the one step two racing Neovims share, and it is
   -- atomic (ERR-31): a reader never observes a half-written file from either
@@ -298,14 +309,18 @@ end
 --- render that has already started — the caller's own process handle does that
 --- (`media.core.frames`) — but a render still waiting for a slot that nobody
 --- is left waiting on is removed from the queue rather than run for nobody.
+--- `cancel` answers whether the render runs and nobody waits for it any more:
+--- only then may its process be stopped, another caller may have joined it.
 ---@param out string
 ---@param render fun(done: fun(err: string|nil), tmp: string): nil
 ---@param callback fun(png: string|nil, err: string|nil): nil
 ---@param opts { priority: Media.Cache.Priority }|nil
----@return { cancel: fun(): nil }
+---@return { cancel: fun(): boolean }
 function M.ensure(out, render, callback, opts)
   local noop = {
-    cancel = function() end,
+    cancel = function()
+      return false
+    end,
   }
 
   local hit = uv.fs_stat(out)
@@ -320,6 +335,8 @@ function M.ensure(out, render, callback, opts)
   local entry = inflight[out]
   if entry then
     entry.waiters[#entry.waiters + 1] = callback
+    -- the renderer of a caller that gave up may refuse to run a second time
+    if entry.abandoned then entry.render = render end
   else
     local priority = opts and opts.priority or "normal"
     if not queued[priority] then priority = "normal" end
@@ -333,7 +350,7 @@ function M.ensure(out, render, callback, opts)
   return {
     cancel = function()
       local current = inflight[out]
-      if current ~= entry then return end
+      if current ~= entry then return false end
       for i, waiter in ipairs(entry.waiters) do
         if waiter == callback then
           table.remove(entry.waiters, i)
@@ -343,10 +360,14 @@ function M.ensure(out, render, callback, opts)
       -- Only once nobody is left, and only while it has not started: one
       -- caller giving up must not take a render away from another that has
       -- not, and a process already spawned is the caller's to stop.
-      if #entry.waiters == 0 and not entry.started then
+      if #entry.waiters > 0 then return false end
+      if not entry.started then
         dequeue(out)
         inflight[out] = nil
+        return false
       end
+      entry.abandoned = true
+      return true
     end,
   }
 end

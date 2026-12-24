@@ -37,6 +37,10 @@ local failed = require("media.core.proc").failed
 
 local M = {}
 
+--- The running renders by their first frame, for whichever caller is the last to give one up.
+---@type table<string, vim.SystemObj>
+local running = {}
+
 local uv = vim.uv or vim.loop
 
 --- The argv for one run.
@@ -143,27 +147,21 @@ function M.frames(path, opts, callback)
   local from = opts.from
 
   local cancelled = false
-  ---@type vim.SystemObj|nil
-  local proc = nil
+  local first = nil
   --- The queue slot, while this is waiting for one. Giving up on a run that has
   --- not started yet has to take it out of the queue, or the decode happens
   --- later for a hover that is long gone.
-  ---@type { cancel: fun(): nil }|nil
+  ---@type { cancel: fun(): boolean }|nil
   local queued_render = nil
 
   local handle = {
     cancel = function()
       cancelled = true
-      if queued_render then
-        pcall(queued_render.cancel)
-        queued_render = nil
+      -- Stopped only once nobody waits for it: another window may show the same run.
+      if queued_render and queued_render.cancel() and running[first] then
+        require("media.core.proc").stop(running[first])
       end
-      if proc then
-        pcall(function()
-          require("media.core.proc").stop(proc)
-        end)
-        proc = nil
-      end
+      queued_render = nil
     end,
   }
 
@@ -222,7 +220,8 @@ function M.frames(path, opts, callback)
     -- `"high"`: a playback window has a deadline the other renders do not. The
     -- transport asks a second before it needs the next one, and a queue of
     -- stills ahead of it is longer than that. See `media.core.cache`'s header.
-    queued_render = require("media.core.cache").ensure(outs[1], function(done, tmp)
+    first = outs[1]
+    queued_render = require("media.core.cache").ensure(first, function(done, tmp)
       -- `outs[1]`'s own tmp path becomes the base for a whole tmp run: ffmpeg
       -- writes the numbered sequence there, never onto `pattern`/`outs`
       -- directly, for the reason `media.core.cache`'s header gives — a second
@@ -238,8 +237,8 @@ function M.frames(path, opts, callback)
         fps = fps,
         width = width,
       })
-      proc = vim.system(argv, { text = true, timeout = cfg.timeout_ms }, function(result)
-        proc = nil
+      running[first] = vim.system(argv, { text = true, timeout = cfg.timeout_ms }, function(result)
+        running[first] = nil
         if failed(result) then
           for _, tout in ipairs(tmp_outs) do
             uv.fs_unlink(tout)
