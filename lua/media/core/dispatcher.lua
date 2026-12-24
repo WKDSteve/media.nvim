@@ -33,6 +33,8 @@
 
 local uv = vim.uv or vim.loop
 
+local answer = require("media.util.waiters").answer
+
 local M = {}
 
 ---@internal
@@ -337,11 +339,9 @@ function M.transcribe(path, opts, callback)
     -- (`local waiters = job.waiters`) is not a snapshot; only a copy is.
     local waiters = {}
     for i, w in ipairs(job.waiters) do
-      waiters[i] = w
+      waiters[i] = w.done
     end
-    for _, w in ipairs(waiters) do
-      w.done(transcript, err)
-    end
+    answer(waiters, transcript, err)
   end
 
   local function run()

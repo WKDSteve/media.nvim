@@ -27,6 +27,7 @@
 -- `on_exit`, a fast event context, where a first `require` can fail.
 local exit_message = require("media.core.proc").exit_message
 local failed = require("media.core.proc").failed
+local answer = require("media.util.waiters").answer
 
 local M = {}
 
@@ -228,9 +229,7 @@ function M.probe(path, callback)
     local waiters = inflight[path] or {}
     inflight[path] = nil
     vim.schedule(function()
-      for _, cb in ipairs(waiters) do
-        cb(probe, err)
-      end
+      answer(waiters, probe, err)
     end)
   end
 
