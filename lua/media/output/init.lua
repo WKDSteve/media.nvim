@@ -45,6 +45,14 @@ function M.is_mode(mode)
   return mode == "buffer" or mode == "sidecar" or SUBTITLES[mode] ~= nil
 end
 
+--- The task of a run that was asked for `requested`: that one, or the configured one.
+---@param requested string|nil
+---@return string
+function M.task(requested)
+  if type(requested) == "string" and requested ~= "" then return requested end
+  return require("media.config").get().transcribe.task
+end
+
 --- The file `mode` writes for `path`, or `nil` when it writes none.
 ---
 --- The one place that knows, so a caller can report "wrote …" for every
@@ -53,11 +61,12 @@ end
 --- existed.
 ---@param path string
 ---@param mode string|nil
+---@param task string|nil  # `transcript.task`, or `M.task()` before a run: a translation has a file of its own
 ---@return string|nil
-function M.written_path(path, mode)
-  if mode == "sidecar" then return require("media.output.sidecar").path(path) end
+function M.written_path(path, mode, task)
+  if mode == "sidecar" then return require("media.output.sidecar").path(path, task) end
   local subtitle = mode and SUBTITLES[mode] or nil
-  if subtitle then return require(subtitle).path(path) end
+  if subtitle then return require(subtitle).path(path, task) end
   return nil
 end
 
@@ -78,10 +87,10 @@ function M.deliver(path, transcript, mode, opts)
   opts = opts or {}
   if mode == "sidecar" then
     -- Whoever shows files learns that this one has a transcript now (the badge of
-    -- `media.integrations.tree`), without looking for it.
+    -- `media.integrations.tree`), without looking for it. A translation is not the transcript.
     ---@param ok boolean|nil
     local function announce(ok)
-      if not ok then return end
+      if not ok or require("media.core.lang").target(transcript.task) then return end
       pcall(vim.api.nvim_exec_autocmds, "User", {
         pattern = "MediaTranscriptWritten",
         modeline = false,
@@ -107,7 +116,7 @@ function M.deliver(path, transcript, mode, opts)
   if subtitle then
     local writer = require(subtitle)
     return require("media.output.overwrite").write(
-      writer.path(path),
+      writer.path(path, transcript.task),
       writer.serialize(transcript),
       opts
     )
@@ -125,7 +134,10 @@ function M.deliver(path, transcript, mode, opts)
   if not ok then return false, "media.ui not available" end
   ui.show_text(
     require("media.core.segments").to_text(transcript.segments),
-    (" media: %s — transcript "):format(vim.fn.fnamemodify(path, ":t"))
+    (" media: %s — %s "):format(
+      vim.fn.fnamemodify(path, ":t"),
+      require("media.core.lang").target(transcript.task) and "translation" or "transcript"
+    )
   )
   return true, nil
 end

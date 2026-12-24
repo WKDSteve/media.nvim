@@ -11,15 +11,22 @@
 --- sidecar was written is stale — the same rule `case/ocr.is_stale` applies,
 --- for the same reason: a transcript describing an older cut of the file is
 --- worse than none once it disagrees with what is actually there.
+---
+--- **A translation is another file**, `<file>.transcript.EN.md`: the name language.nvim gives a
+--- translated copy of the transcript. Whoever looks for the transcript (`media.hub.scan`,
+--- `media.hub.transcripts`, casedesk.nvim) looks for the name without a language and never takes
+--- the one for the other.
 
 local M = {}
 
 local SUFFIX = ".transcript.md"
 
 ---@param path string
+---@param task string|nil  # `"translate"`: the file of the translation
 ---@return string
-function M.path(path)
-  return path .. SUFFIX
+function M.path(path, task)
+  local target = require("media.core.lang").target(task)
+  return path .. (target and (".transcript.%s.md"):format(target) or SUFFIX)
 end
 
 ---@param path string
@@ -74,14 +81,17 @@ function M.content(path, transcript)
   local name = vim.fn.fnamemodify(path, ":t")
   local by = transcript.model and (transcript.engine .. " (" .. transcript.model .. ")")
     or transcript.engine
+  local target = require("media.core.lang").target(transcript.task)
 
   return table.concat({
-    ("# Transcript — %s"):format(name),
+    target and ("# Translation (%s) — %s"):format(target, name)
+      or ("# Transcript — %s"):format(name),
     "",
-    ("> Machine-transcribed with %s on %s. Recognition errors are possible —"):format(
-      by,
-      os.date("%Y-%m-%d")
-    ),
+    (
+      "> Machine-transcribed"
+      .. (target and " and translated" or "")
+      .. " with %s on %s. Recognition errors are possible —"
+    ):format(by, os.date("%Y-%m-%d")),
     "> correct this file rather than the source; nothing regenerates it unless",
     "> the media file itself changes.",
     "",
@@ -97,7 +107,11 @@ end
 ---@return string|nil err
 ---@return integer|nil kept
 function M.write(path, transcript, opts)
-  return require("media.output.overwrite").write(M.path(path), M.content(path, transcript), opts)
+  return require("media.output.overwrite").write(
+    M.path(path, transcript.task),
+    M.content(path, transcript),
+    opts
+  )
 end
 
 return M

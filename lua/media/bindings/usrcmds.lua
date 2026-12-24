@@ -248,6 +248,7 @@ local function asked_first(action, path, opts, target)
   local again = vim.tbl_extend("force", opts or {}, {
     force = true,
     output = (opts and opts.output) or require("media.config").get().transcribe.output,
+    task = require("media.output").task(opts and opts.task),
   })
   overwrite.ask({ target }, nil, function(yes)
     if yes then
@@ -356,7 +357,16 @@ function M.run(action, path, opts)
       return
     end
 
-    if asked_first(action, path, opts, hub.written_path(path, kind, mode)) then return end
+    if
+      asked_first(
+        action,
+        path,
+        opts,
+        hub.written_path(path, kind, mode, require("media.output").task(opts and opts.task))
+      )
+    then
+      return
+    end
 
     local labels = {
       image = "reading the image",
@@ -390,7 +400,8 @@ function M.run(action, path, opts)
             )
             return
           end
-          local written = hub.written_path(path, kind, mode)
+          local task = result.transcript and result.transcript.task
+          local written = hub.written_path(path, kind, mode, task)
           local done = written and ("wrote " .. written) or ("%s: done"):format(kinds.verb(kind))
           if progress then
             progress.finish(done)
@@ -437,7 +448,16 @@ function M.run(action, path, opts)
       return
     end
 
-    if asked_first(action, path, opts, output.written_path(path, mode)) then return end
+    if
+      asked_first(
+        action,
+        path,
+        opts,
+        output.written_path(path, mode, output.task(opts and opts.task))
+      )
+    then
+      return
+    end
 
     -- Transcription is minutes, not seconds (ROADMAP.md's "Risks and known
     -- traps"), and a run used to say "transcribing…" once and then go silent
@@ -484,7 +504,7 @@ function M.run(action, path, opts)
           -- (`h:finish("128 matches in 19 files")`, no second notification) —
           -- reported twice, the `notify` style prints the same line under two
           -- different prefixes.
-          local written = output.written_path(path, mode)
+          local written = output.written_path(path, mode, transcript.task)
           local done = written and ("wrote " .. written) or "transcribed"
           if progress then
             progress.finish(done)

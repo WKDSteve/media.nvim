@@ -18,9 +18,11 @@ local SUFFIX = ".vtt"
 --- Where this writes for `path`. Same convention as `media.output.srt.path`,
 --- and for the same reason.
 ---@param path string
+---@param task string|nil  # `"translate"`: the file of the translation, `<file>.EN.vtt`
 ---@return string
-function M.path(path)
-  return path .. SUFFIX
+function M.path(path, task)
+  local target = require("media.core.lang").target(task)
+  return path .. (target and ("." .. target) or "") .. SUFFIX
 end
 
 --- `HH:MM:SS.mmm` — WebVTT's timestamp, with a full stop where SubRip has a

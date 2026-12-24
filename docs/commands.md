@@ -351,6 +351,16 @@ becomes `talk.mp4.srt`. `talk.mp4` and `talk.mov` in one directory therefore
 cannot overwrite each other's subtitles, and mpv and VLC autoload that form
 regardless.
 
+### A translation is a file of its own
+
+`task=translate` writes English, whatever was spoken, and never into the file
+of the transcript: `<file>.transcript.EN.md`, `<file>.EN.srt`, `<file>.EN.vtt`.
+That is the name language.nvim gives its translated copies (`name.EN.md`). The
+dashboard's state of a row, "Open the existing text" and the badge in a tree
+are about the transcript in the spoken language; a translation alone does not
+count as one. A `.transcript.md` that an older media.nvim filled with a
+translation stays where it is and is read as before.
+
 ### A file that is there already
 
 A sidecar is meant to be corrected by hand, so `:Media transcribe`,

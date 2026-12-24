@@ -38,7 +38,7 @@ lua/media/
   output/
     init.lua            -- delivering a finished transcript: buffer | sidecar | srt | vtt
     overwrite.lua       -- the question before a file that is there is written over
-    sidecar.lua         -- `<file>.transcript.md`
+    sidecar.lua         -- `<file>.transcript.md`, a translation `<file>.transcript.EN.md`
     srt.lua             -- SubRip; the comma in its timestamp is the classic trap
     vtt.lua             -- WebVTT; cue text is markup, unlike SubRip's
   hub/

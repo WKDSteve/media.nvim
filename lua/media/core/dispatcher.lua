@@ -331,6 +331,9 @@ function M.transcribe(path, opts, callback)
   ---@param err string|nil
   local function fan_out(transcript, err)
     inflight[key] = nil
+    -- Whether this is a translation decides which file it may go to (`media.output`), and neither
+    -- an engine nor an entry of the cache says it: `lang` is the spoken language in both cases.
+    if transcript then transcript.task = task end
     -- Snapshot first, for the reason `fan_phase` above does: a waiter's own
     -- `done` can itself start a new `media.transcribe` on the same key, or
     -- cancel another handle on this one — `join`'s cancel does a

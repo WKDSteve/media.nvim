@@ -312,6 +312,7 @@
 ---@field duration number|nil
 ---@field segments Media.Segment[]
 ---@field text string           # `segments` joined; the flat view a buffer or a sidecar shows
+---@field task string|nil       # what the run was asked for, set by the dispatcher; `"translate"`: the text is English, `lang` is what was spoken
 
 --- Where a finished transcript goes. `media.output` owns the list — its
 --- `M.MODES` and this alias are the same four words, and `M.is_mode` is the
