@@ -42,7 +42,8 @@ end
 ---@param path string
 ---@return string
 local function absolute(path)
-  return vim.fs.normalize(vim.fn.fnamemodify(path, ":p"))
+  -- a `$NAME` in a file name is part of the name
+  return vim.fs.normalize(vim.fn.fnamemodify(path, ":p"), { expand_env = false })
 end
 
 --- Note what `path` holds now, at the moment of a yes. The run that follows takes minutes, in which
