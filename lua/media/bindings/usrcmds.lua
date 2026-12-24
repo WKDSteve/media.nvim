@@ -72,11 +72,24 @@ local function complete_media_path(arg_lead)
   return vim.list_extend(media, rest)
 end
 
+--- Keep a relative file name from being read as something else by ffmpeg.
+---
+--- `12:30.mp4` is a protocol called "12" to ffmpeg, and `-clip.mp4` is an
+--- option. Both are ordinary file names on Unix; `./` in front says so.
+---@param path string
+---@return string
+local function as_file(path)
+  local drive = vim.fn.has("win32") == 1 and path:match("^%a:")
+  local scheme = path:match("^[%w+.-]+:") and not path:match("^[%w+.-]+://")
+  if path:sub(1, 1) == "-" or (scheme and not drive) then return "./" .. path end
+  return path
+end
+
 --- The path a command acts on when it was given none.
 ---@param explicit string|nil
 ---@return string|nil
 function M.resolve_path(explicit)
-  if explicit and explicit ~= "" then return expand_path(explicit) end
+  if explicit and explicit ~= "" then return as_file(expand_path(explicit)) end
   return require("media.bindings.keymaps").target()
 end
 
