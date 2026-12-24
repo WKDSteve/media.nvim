@@ -344,6 +344,10 @@ function M.transcribe(path, opts, callback)
     answer(waiters, transcript, err)
   end
 
+  -- The entry this run reads and writes; nil with the cache off.
+  ---@type string|nil
+  local cache_path = nil
+
   local function run()
     -- The first of the two long steps. Both are announced as they *start*,
     -- not as they finish: the point of the report is the wait that follows
@@ -367,8 +371,8 @@ function M.transcribe(path, opts, callback)
         -- **Scheduled onto the main loop, and this is not belt-and-braces.**
         -- An engine shells out, so its callback arrives from `vim.system`'s
         -- `on_exit` — a *fast event context*, where `vim.fn.*` is forbidden.
-        -- The first line below it computes a cache key through
-        -- `vim.fn.sha256`, and every waiter after that is a consumer callback
+        -- The first line below it computed a cache key through
+        -- `vim.fn.sha256` then, and every waiter is a consumer callback
         -- this plugin has promised may touch the Neovim API
         -- (`media.init`'s own header). Both were violated.
         --
@@ -386,19 +390,11 @@ function M.transcribe(path, opts, callback)
             fan_out(nil, terr)
             return
           end
-          if cache_enabled then
-            local out = (
-              require("media.core.cache").file(
-                "transcript",
-                path,
-                cache_parts(engine.id, lang, task, model),
-                "json"
-              )
-            )
-            if out then
-              local json = encode(transcript)
-              if json then write_file_async(out, json) end
-            end
+          -- Under the key from before the run: a recording that was written again in these minutes has
+          -- another one, and must not be answered with the text of its old version.
+          if cache_path then
+            local json = encode(transcript)
+            if json then write_file_async(cache_path, json) end
           end
           fan_out(transcript, nil)
         end)
@@ -425,6 +421,7 @@ function M.transcribe(path, opts, callback)
     cache_parts(engine.id, lang, task, model),
     "json"
   )
+  cache_path = out
   if not out then
     vim.schedule(function()
       fan_out(nil, cerr)
