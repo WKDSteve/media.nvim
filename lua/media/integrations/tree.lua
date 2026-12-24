@@ -589,9 +589,11 @@ end
 ---another under one progress handle. It is the dashboard's "Transcribe → sidecar" with the files
 ---chosen in the tree: without an engine nothing starts, and the reason is said the way the
 ---dashboard says it. The badge of each file follows through `User MediaTranscriptWritten`.
+---A transcript that is there already is written over only after a question, or with `opts.force`.
 ---@param paths string|string[]
----@return boolean started
-function M.transcribe(paths)
+---@param opts { force: boolean|nil }|nil
+---@return boolean started  # false as well without a UI, when a transcript is there and `force` is not set
+function M.transcribe(paths, opts)
   if type(paths) == "string" then paths = { paths } end
   local kinds = require("media.hub.kinds")
   local formats = require("media.formats")
@@ -627,8 +629,7 @@ function M.transcribe(paths)
       break
     end
   end
-  require("media.hub.dashboard").pick(entries, action, tool, nil)
-  return tool.ok == true
+  return require("media.hub.dashboard").pick(entries, action, tool, nil, opts)
 end
 
 ---Hand a media file to a player: what `:Media play <path>` does.

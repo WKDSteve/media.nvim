@@ -53,7 +53,7 @@ return function(H)
       vim.fn.writefile({ "corrected by hand" }, text)
 
       full = true
-      local wrote, why = hub.deliver(path, case.result, case.mode)
+      local wrote, why = hub.deliver(path, case.result, case.mode, { force = true })
       full = false
       H.eq(
         read(text),
@@ -63,7 +63,7 @@ return function(H)
       H.eq(wrote, false, case.ext .. ": a failed write is a failure")
       H.match(why, "No space left", case.ext)
 
-      H.eq(hub.deliver(path, case.result, case.mode), true, case.ext)
+      H.eq(hub.deliver(path, case.result, case.mode, { force = true }), true, case.ext)
       H.match(read(text), "new", case.ext .. ": with room, the new text is written")
     end
     H.eq(#vim.fn.readdir(dir), 4, "nothing else is left in the folder")
@@ -72,12 +72,12 @@ return function(H)
     local uv = vim.uv
     vim.fn.writefile({ "protected" }, dir .. "/c.mkv.srt")
     uv.fs_chmod(dir .. "/c.mkv.srt", 256) -- r--------
-    H.eq((output.deliver(dir .. "/c.mkv", transcript, "srt")), false)
+    H.eq((output.deliver(dir .. "/c.mkv", transcript, "srt", { force = true })), false)
     H.eq(read(dir .. "/c.mkv.srt"), "protected\n")
     vim.fn.mkdir(dir .. "/ro", "p")
     vim.fn.writefile({ "old" }, dir .. "/ro/d.mkv.srt")
     uv.fs_chmod(dir .. "/ro", 320) -- r-x------
-    local wrote = output.deliver(dir .. "/ro/d.mkv", transcript, "srt")
+    local wrote = output.deliver(dir .. "/ro/d.mkv", transcript, "srt", { force = true })
     uv.fs_chmod(dir .. "/ro", 448) -- rwx------
     H.eq(wrote, true)
     H.match(read(dir .. "/ro/d.mkv.srt"), "new")

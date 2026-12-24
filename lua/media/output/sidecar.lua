@@ -92,10 +92,12 @@ end
 
 ---@param path string
 ---@param transcript Media.Transcript
----@return boolean ok
+---@param opts Media.Output.DeliverOpts|nil
+---@return boolean|nil ok  # nil: asked whether to overwrite, see `media.output.overwrite`
 ---@return string|nil err
-function M.write(path, transcript)
-  return require("media.util.write").write(M.path(path), M.content(path, transcript))
+---@return integer|nil kept
+function M.write(path, transcript, opts)
+  return require("media.output.overwrite").write(M.path(path), M.content(path, transcript), opts)
 end
 
 return M

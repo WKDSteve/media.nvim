@@ -61,30 +61,56 @@ function M.written_path(path, mode)
   return nil
 end
 
+--- Put `transcript` where `mode` says.
+---
+--- A file that is there already is written over only after a question, or with
+--- `opts.force`. The question is answered later: the call then returns nil, and
+--- `opts.on_done` gets the outcome. Without a UI it is refused (false). Either
+--- way a text that was not written is in a buffer, see `media.output.overwrite`.
 ---@param path string
 ---@param transcript Media.Transcript
 ---@param mode Media.Output.Mode|nil
----@return boolean ok
+---@param opts Media.Output.DeliverOpts|nil
+---@return boolean|nil ok  # nil: the question is open
 ---@return string|nil err
-function M.deliver(path, transcript, mode)
+---@return integer|nil kept  # the buffer that holds a text that was refused
+function M.deliver(path, transcript, mode, opts)
+  opts = opts or {}
   if mode == "sidecar" then
-    local ok, err = require("media.output.sidecar").write(path, transcript)
     -- Whoever shows files learns that this one has a transcript now (the badge of
     -- `media.integrations.tree`), without looking for it.
-    if ok then
+    ---@param ok boolean|nil
+    local function announce(ok)
+      if not ok then return end
       pcall(vim.api.nvim_exec_autocmds, "User", {
         pattern = "MediaTranscriptWritten",
         modeline = false,
         data = { path = path },
       })
     end
-    return ok, err
+    local ok, err, kept = require("media.output.sidecar").write(path, transcript, {
+      force = opts.force,
+      on_done = function(ok, err, kept)
+        announce(ok)
+        if opts.on_done then
+          opts.on_done(ok, err, kept)
+        elseif not ok then
+          require("media.util.notify").notify(err or "could not write", vim.log.levels.WARN)
+        end
+      end,
+    })
+    announce(ok)
+    return ok, err, kept
   end
 
   local subtitle = mode and SUBTITLES[mode] or nil
   if subtitle then
     local writer = require(subtitle)
-    return require("media.util.write").write(writer.path(path), writer.serialize(transcript))
+    return require("media.output.overwrite").write(
+      writer.path(path),
+      writer.serialize(transcript),
+      opts
+    )
   end
 
   if not M.is_mode(mode) then

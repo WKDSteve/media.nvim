@@ -453,8 +453,9 @@ end
 --- Run `action` over `entries` and report what happened.
 ---@param entries Media.Hub.Entry[]
 ---@param action Media.Hub.Action
+---@param force boolean|table<string, true>  # see `media.hub.actions.run_batch`
 ---@return nil
-local function run_batch(entries, action)
+local function run_batch(entries, action, force)
   local progress = batch_progress()
   if not progress then say(("%s over %d file(s)…"):format(action.label, #entries)) end
 
@@ -483,9 +484,68 @@ local function run_batch(entries, action)
     elseif not shown then
       say(summary)
     end
-  end)
+  end, { force = force })
 
   if progress then progress.on_cancel(job.cancel) end
+end
+
+---@internal
+--- Run `action` over `entries`, after asking about the texts that are there
+--- already: before the runs, which are minutes, and once for all of them.
+---@param entries Media.Hub.Entry[]
+---@param action Media.Hub.Action
+---@param winid integer|nil  # the dashboard's window, closed once it is sure that something runs
+---@param force boolean|nil
+---@return boolean started  # false: refused, there is no UI to ask in
+local function start(entries, action, winid, force)
+  ---@param list Media.Hub.Entry[]
+  ---@param approved boolean|table<string, true>
+  local function go(list, approved)
+    -- Closed first: the alternative is a list whose status column goes stale
+    -- under the reader as the batch writes sidecars behind it, which is the
+    -- exact failure this plugin has a column for.
+    close_dashboard(winid)
+    run_batch(list, action, approved)
+  end
+  if force then
+    go(entries, true)
+    return true
+  end
+
+  local overwrite = require("media.output.overwrite")
+  local hub = require("media.hub.text")
+  ---@type string[]
+  local there = {}
+  ---@type table<string, true>
+  local approved = {}
+  ---@type Media.Hub.Entry[]
+  local rest = {}
+  for _, entry in ipairs(entries) do
+    local target = hub.written_path(entry.path, entry.kind, action.mode)
+    if overwrite.exists(target) then
+      there[#there + 1] = target
+      approved[entry.path] = true
+    else
+      rest[#rest + 1] = entry
+    end
+  end
+  if #there == 0 then
+    go(entries, false)
+    return true
+  end
+  if overwrite.headless() then
+    say(overwrite.refusal(there), vim.log.levels.WARN)
+    return false
+  end
+
+  overwrite.ask(there, { choice = #rest > 0 and "Only the others" or nil }, function(yes, others)
+    if yes then
+      go(entries, approved)
+    elseif others then
+      go(rest, false)
+    end
+  end)
+  return true
 end
 
 --- Act on a chosen action: run it over `entries`, or say why it cannot.
@@ -498,28 +558,23 @@ end
 ---@param action Media.Hub.Action
 ---@param tool Media.Hub.Tool
 ---@param winid integer|nil  # the dashboard's window, to close before acting
----@return nil
-function M.pick(entries, action, tool, winid)
-  if #entries == 0 then return end
+---@param opts { force: boolean|nil }|nil  # `force`: write over existing texts without a question
+---@return boolean started  # false: nothing to do, or the reason was said
+function M.pick(entries, action, tool, winid, opts)
+  if #entries == 0 then return false end
 
   if not tool.ok then
     say(
       tool.fix and ("%s — %s"):format(tool.reason, tool.fix) or (tool.reason or "cannot run"),
       vim.log.levels.WARN
     )
-    return
+    return false
   end
 
-  if action.needs_text then
-    -- Closed first: the alternative is a list whose status column goes stale
-    -- under the reader as the batch writes sidecars behind it, which is the
-    -- exact failure this plugin has a column for.
-    close_dashboard(winid)
-    run_batch(entries, action)
-    return
-  end
+  if action.needs_text then return start(entries, action, winid, opts and opts.force) end
 
   M.navigate(entries[1], action.id, winid)
+  return true
 end
 
 --- Perform one of the navigation actions on `entry`.
@@ -719,8 +774,7 @@ local function bind(bufnr, winid, state)
       return
     end
 
-    close_dashboard(winid)
-    run_batch(chosen, action)
+    start(chosen, action, winid)
   end)
 
   on("a", "media: choose an action", function()

@@ -59,7 +59,13 @@ output.MODES                            -- { "buffer", "sidecar", "srt", "vtt" }
 output.is_mode("srt")                   -- true; check this BEFORE a run, not after
 output.written_path(path, "srt")        -- "<path>.srt", or nil for a buffer
 output.deliver(path, transcript, "srt") -- ok, err
+output.deliver(path, transcript, "srt", { force = true }) -- write over an existing file
 ```
+
+A file that is there already is not written over without a question. `deliver`
+then returns `nil`, and `opts.on_done(ok, err, kept)` gets the outcome; it is
+called only in that case. Without a UI `deliver` returns `false` and the reason.
+A text that was refused either way is in the buffer `kept` (the third value).
 
 ### Giving up on a still
 
@@ -170,7 +176,9 @@ local cancel = tree.preview(node, ctx, function(result)
 end)
 
 tree.transcribe(paths)     -- one path or a list: each into its sidecar, one after another;
-                           -- false when nothing was started (no engine, no media file)
+                           -- false when nothing was started (no engine, no media file, or no UI
+                           -- to ask in about a transcript that is there: { force = true } as the
+                           -- second argument writes without a question)
 tree.play(path)            -- what `:Media play <path>` does
 tree.sheet(path)           -- what `:Media sheet <path>` does; false without ffmpeg
 

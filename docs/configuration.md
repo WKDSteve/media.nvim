@@ -252,7 +252,7 @@ video or audio node, and on a key where `keys` names one:
 
 | Action | Does | With several nodes marked |
 | --- | --- | --- |
-| `media.transcribe` | writes `<file>.transcript.md` next to the file (the dashboard's "Transcribe → sidecar"); the badge follows | every media file among them, one after another under one progress indicator |
+| `media.transcribe` | writes `<file>.transcript.md` next to the file (the dashboard's "Transcribe → sidecar"), after a question when there is one already; the badge follows | every media file among them, one after another under one progress indicator |
 | `media.play` | `:Media play` on the node | the first, and says so |
 | `media.sheet` | `:Media sheet` on a video node | the first video, and says so |
 
