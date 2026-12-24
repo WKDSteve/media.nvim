@@ -142,6 +142,85 @@ function M.validate(opts)
   return clean or opts, problems
 end
 
+--- Keys that are valid but absent from `DEFAULTS` at runtime (their default is `nil`) and have no
+--- entry in `TYPES`.
+local UNSET = {
+  "player",
+  "bin.ffmpeg",
+  "bin.ffprobe",
+  "bin.mpv",
+  "bin.whisper-cli",
+  "bin.whisper",
+  "bin.whisper-ctranslate2",
+  "frames.from",
+  "cache.dir",
+}
+
+--- Every known dotted path, and which of them are groups (their keys are checked too).
+---@return table<string, boolean> known
+---@return table<string, boolean> groups
+local function known_paths()
+  local known, groups = {}, {}
+  ---@param path string
+  local function add(path)
+    known[path] = true
+    local parent = path:match("^(.*)%.[^.]+$")
+    if parent then
+      groups[parent] = true
+      add(parent)
+    end
+  end
+  ---@param tbl table
+  ---@param prefix string
+  local function walk(tbl, prefix)
+    for key, value in pairs(tbl) do
+      if type(key) == "string" then
+        add(prefix .. key)
+        if type(value) == "table" then walk(value, prefix .. key .. ".") end
+      end
+    end
+  end
+  walk(DEFAULTS, "")
+  for path in pairs(TYPES) do
+    add(path)
+  end
+  for _, path in ipairs(UNSET) do
+    add(path)
+  end
+  return known, groups
+end
+
+--- The keys of a user table that no option of this plugin has, as dotted paths. `keymaps` is free
+--- form and not looked into; a `transcribe.<name>` block of a registered engine is accepted.
+---@param opts table  # the caller's table; never changed
+---@return string[] unknown
+function M.unknown_keys(opts)
+  local known, groups = known_paths()
+  local engines = {}
+  local loaded, registry = pcall(require, "media.core.registry")
+  if loaded and type(registry.ids) == "function" then
+    for _, name in ipairs(registry.ids()) do
+      engines["transcribe." .. name] = true
+    end
+  end
+  local unknown = {}
+  ---@param tbl table
+  ---@param prefix string
+  local function walk(tbl, prefix)
+    for key, value in pairs(tbl) do
+      local path = prefix .. tostring(key)
+      if not known[path] then
+        if not engines[path] then unknown[#unknown + 1] = path end
+      elseif groups[path] and path ~= "keymaps" and type(value) == "table" then
+        walk(value, path .. ".")
+      end
+    end
+  end
+  walk(opts, "")
+  table.sort(unknown)
+  return unknown
+end
+
 -- LUA-98 exception: lib.nvim is a soft dependency of media.nvim and this module has to load
 -- without it, so the config is merged by hand instead of with lib.lua.config.new.
 
@@ -155,6 +234,10 @@ function M.setup(opts)
     require("media.util.notify").warn(
       "ignoring invalid option(s): " .. table.concat(problems, "; ")
     )
+  end
+  local unknown = M.unknown_keys(opts)
+  if #unknown > 0 then
+    require("media.util.notify").warn("unknown option(s): " .. table.concat(unknown, ", "))
   end
   _cfg = vim.tbl_deep_extend("force", vim.deepcopy(DEFAULTS), opts)
 end
