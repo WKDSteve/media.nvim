@@ -141,7 +141,7 @@ and `hub.max_entries` bounds a scan that turns out to cover a home directory.
 | `<CR>` | the obvious thing (see below) |
 | `<Tab>` | mark this row, and step down |
 | `a` | choose an action for this row, or for the marked set |
-| `o` | open the existing text |
+| `o` | open the existing text; the translation when only that is there |
 | `gf` | open the source file |
 | `p` | describe it, as `:Media probe` does |
 | `r` | rescan |
@@ -356,8 +356,8 @@ regardless.
 `task=translate` writes English, whatever was spoken, and never into the file
 of the transcript: `<file>.transcript.EN.md`, `<file>.EN.srt`, `<file>.EN.vtt`.
 That is the name language.nvim gives its translated copies (`name.EN.md`). The
-dashboard's state of a row and "Open the existing text" are about the
-transcript in the spoken language. With a translation alone the row says
+dashboard's state of a row is about the transcript in the spoken language. With
+a translation alone "Open the existing text" (`o`) opens that and says so, the row says
 `~ transcript: translation only` (`! … translation only, stale` when the file
 changed since), the badge in a tree says `translation`, and the transcript
 still counts as missing: `<CR>` makes it. A `.transcript.md` that an older media.nvim filled with a

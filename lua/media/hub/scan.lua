@@ -96,6 +96,7 @@ local ALWAYS_EXCLUDE = {
 ---@field sidecar string|nil  # the file `status` is about, when the kind has one
 ---@field age integer|nil     # seconds since the sidecar was written, for "3 days old"
 ---@field translation "ok"|"stale"|nil  # audio and video: the state of the translation next to the file. `status` is about the transcript alone, so a row can be missing and have one
+---@field translation_path string|nil  # the file `translation` is about
 
 --- Resolve a scope to an absolute directory.
 ---@param scope Media.Hub.Scope|nil  # default "cwd"
@@ -249,12 +250,14 @@ end
 ---@param path string
 ---@param kind Media.Hub.Kind
 ---@return "ok"|"stale"|nil
+---@return string|nil file  # the translation
 function M.translation(path, kind)
-  if kind ~= "audio" and kind ~= "video" then return nil end
-  local side = uv.fs_stat(require("media.output.sidecar").path(path, "translate"))
-  if not side or side.type ~= "file" then return nil end
+  if kind ~= "audio" and kind ~= "video" then return nil, nil end
+  local file = require("media.output.sidecar").path(path, "translate")
+  local side = uv.fs_stat(file)
+  if not side or side.type ~= "file" then return nil, nil end
   local source = uv.fs_stat(path)
-  return source and source.mtime.sec > side.mtime.sec and "stale" or "ok"
+  return source and source.mtime.sec > side.mtime.sec and "stale" or "ok", file
 end
 
 --- Everything under `scope`, as dashboard rows.
@@ -282,6 +285,7 @@ function M.scan(scope, arg)
     local kind = kinds.of(path)
     if kind ~= "other" then
       local status, sidecar, age = M.status(path, kind)
+      local translation, translation_path = M.translation(path, kind)
       entries[#entries + 1] = {
         path = path,
         name = M.relative(path, root),
@@ -289,7 +293,8 @@ function M.scan(scope, arg)
         status = status,
         sidecar = sidecar,
         age = age,
-        translation = M.translation(path, kind),
+        translation = translation,
+        translation_path = translation_path,
       }
     end
   end
