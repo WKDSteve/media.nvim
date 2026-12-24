@@ -53,28 +53,35 @@ function M.source_name(name)
   return source
 end
 
----The media file the name of a translation belongs to, or nil (`<file>.transcript.EN.md`).
----@param name string
----@return string|nil
-function M.translation_source(name)
-  local suffix = require("media.output.sidecar").path("", "translate")
-  if #name <= #suffix or name:sub(-#suffix) ~= suffix then return nil end
-  local source = name:sub(1, -#suffix - 1)
-  return require("media.formats").is_media(source) and source or nil
+---Whether the folder of `path` holds a translation of it, in whatever language
+---(`media.output.sidecar.translation_source`).
+---@param path string
+---@return boolean
+local function has_translation(path)
+  local translation_source = require("media.output.sidecar").translation_source
+  local dir, base = vim.fs.dirname(path), vim.fs.basename(path)
+  local handle = uv.fs_scandir(dir)
+  while handle do
+    local name, kind = uv.fs_scandir_next(handle)
+    if not name then break end
+    if (kind == "file" or kind == "link") and translation_source(name) == base then return true end
+  end
+  return false
 end
 
 ---The state of the transcript of one media file, from the disk: nil without a sidecar, `"stale"` when
 ---the file changed after the sidecar was written (the rule of `media.hub.scan.status`), `"translated"`
----when only the translation is there.
+---when only a translation is there.
 ---@param path string
+---@param translated boolean|nil  Whether there is a translation, from a caller that listed the folder; nil looks.
 ---@return Media.Hub.Transcripts.Status|nil
-function M.status(path)
+function M.status(path, translated)
   local side = uv.fs_stat(path .. SUFFIX)
   local source = uv.fs_stat(path)
   if not source then return nil end
   if not side or side.type ~= "file" then
-    local other = uv.fs_stat(require("media.output.sidecar").path(path, "translate"))
-    return other and other.type == "file" and "translated" or nil
+    if translated == nil then translated = has_translation(path) end
+    return translated and "translated" or nil
   end
   local written = side.mtime and side.mtime.sec or 0
   local changed = source.mtime and source.mtime.sec or 0
@@ -99,6 +106,7 @@ end
 ---@return Media.Hub.Transcripts.Result
 local function run(root, pause)
   root = M.norm(root)
+  local translation_source = require("media.output.sidecar").translation_source
   local skip, max_entries = limits()
   local found, entries, partial = {}, 0, false
   local queue, head = { root }, 1
@@ -108,7 +116,7 @@ local function run(root, pause)
     local handle = uv.fs_scandir(dir)
     ---@type table<string, true>  the files of this folder
     local files = {}
-    ---@type string[]  the media files of this folder a sidecar names
+    ---@type table<string, boolean>  the media files of this folder a sidecar names; true: a translation does
     local sources = {}
     while handle do
       local name, kind = uv.fs_scandir_next(handle)
@@ -123,15 +131,17 @@ local function run(root, pause)
         if not skip[name] then queue[#queue + 1] = dir .. "/" .. name end
       elseif kind == "file" or kind == "link" then
         files[name] = true
-        local source = M.source_name(name) or M.translation_source(name)
-        if source then sources[#sources + 1] = source end
+        local source = M.source_name(name)
+        if source then sources[source] = sources[source] or false end
+        source = translation_source(name)
+        if source then sources[source] = true end
       end
     end
     -- what a cut listing already showed is still true
-    for _, source in ipairs(sources) do
+    for source, translated in pairs(sources) do
       if files[source] then
         local path = dir .. "/" .. source
-        local status = M.status(path)
+        local status = M.status(path, translated)
         if status then found[path] = status end
       end
     end

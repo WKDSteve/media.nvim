@@ -7,7 +7,7 @@
 --- **The decorator `transcript`.** A badge next to a video or audio file whose
 --- sidecar `<file>.transcript.md` exists; another highlight when the file
 --- changed after the sidecar was written, and `translation` in a third one when
---- only the translation is there. Its `get` is a table lookup. The table
+--- only a translation is there. Its `get` is a table lookup. The table
 --- is filled by scans that run in the background (`media.hub.transcripts`), one
 --- per root a listening tree shows, and only while a tree listens:
 ---  - a root is scanned when a tree first shows it: the tree says which roots
@@ -308,11 +308,12 @@ end
 ---Look at one media file again (its transcript was written or removed), without a scan. A file
 ---outside what the scans cover gets its badge all the same: the tree only asks for what it shows.
 ---@param path string
-function M.refresh(path)
+---@param translated boolean|nil  whether a translation is there, when the caller listed the folder
+function M.refresh(path, translated)
   if type(path) ~= "string" or path == "" or next(listeners) == nil then return end
   local transcripts = require("media.hub.transcripts")
   path = transcripts.norm(path)
-  local status = transcripts.status(path)
+  local status = transcripts.status(path, translated)
   local old = badges[path]
   if (old and old.status) == status then return end
   local covered, running = false, false
@@ -341,17 +342,29 @@ M.MAX_DIR_ENTRIES = 5000
 function M.refresh_dirs(dirs)
   if type(dirs) ~= "table" or next(listeners) == nil then return end
   local is_media = require("media.formats").is_media
+  local translation_source = require("media.output.sidecar").translation_source
   for _, dir in ipairs(dirs) do
     if type(dir) == "string" and dir ~= "" then
       local handle = vim.uv.fs_scandir(dir)
       local seen = 0
+      ---@type string[], table<string, true>
+      local media, translated = {}, {}
       while handle and seen < M.MAX_DIR_ENTRIES do
         local name, kind = vim.uv.fs_scandir_next(handle)
         if not name then break end
         seen = seen + 1
-        if (kind == "file" or kind == "link") and is_media(name) then
-          M.refresh(dir .. "/" .. name)
+        if kind == "file" or kind == "link" then
+          if is_media(name) then media[#media + 1] = name end
+          local source = translation_source(name)
+          if source then translated[source] = true end
         end
+      end
+      -- a listing that was cut short does not prove that a translation is gone
+      local cut = seen >= M.MAX_DIR_ENTRIES
+      for _, name in ipairs(media) do
+        local path = dir .. "/" .. name
+        local shown = cut and badges[require("media.hub.transcripts").norm(path)]
+        M.refresh(path, translated[name] or (shown and shown.status == "translated") or false)
       end
     end
   end

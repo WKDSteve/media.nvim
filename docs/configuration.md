@@ -228,7 +228,8 @@ entries are never read and nothing runs.
 **The badge** stands next to every video or audio file that has a
 `<file>.transcript.md` beside it, in another colour when the file changed
 after the transcript was written. A file that has only a translation
-(`<file>.transcript.EN.md`) shows `translation` instead. The folder the tree shows is searched for
+(`<file>.transcript.EN.md`, or a copy language.nvim made in another language)
+shows `translation` instead. The folder the tree shows is searched for
 transcripts in the background, in short slices, and only while a tree shows
 the badges: every root once, a root the tree moves to when it gets there, and
 all of them again after a file operation of the tree. A transcript media.nvim
