@@ -146,6 +146,13 @@ function M.status_text(entry)
       or ("%s %s"):format(state.marker, verb)
   end
 
+  -- The transcript is as missing as before (`<CR>` makes it, the title counts it), but the row does
+  -- not say that there is nothing to read.
+  if entry.status == "missing" and entry.translation then
+    return entry.translation == "stale" and ("! %s: translation only, stale"):format(verb)
+      or ("~ %s: translation only"):format(verb)
+  end
+
   return ("%s %s: %s"):format(state.marker, verb, state.suffix or entry.status)
 end
 

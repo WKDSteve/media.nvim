@@ -95,6 +95,7 @@ local ALWAYS_EXCLUDE = {
 ---@field status Media.Hub.Status
 ---@field sidecar string|nil  # the file `status` is about, when the kind has one
 ---@field age integer|nil     # seconds since the sidecar was written, for "3 days old"
+---@field translation "ok"|"stale"|nil  # audio and video: the state of the translation next to the file. `status` is about the transcript alone, so a row can be missing and have one
 
 --- Resolve a scope to an absolute directory.
 ---@param scope Media.Hub.Scope|nil  # default "cwd"
@@ -240,6 +241,19 @@ function M.status(path, kind)
   return "ok", sidecar, age
 end
 
+--- The state of the translation next to `path`: nil without one, `"stale"` when the file changed
+--- after it was written.
+---@param path string
+---@param kind Media.Hub.Kind
+---@return "ok"|"stale"|nil
+function M.translation(path, kind)
+  if kind ~= "audio" and kind ~= "video" then return nil end
+  local side = uv.fs_stat(require("media.output.sidecar").path(path, "translate"))
+  if not side or side.type ~= "file" then return nil end
+  local source = uv.fs_stat(path)
+  return source and source.mtime.sec > side.mtime.sec and "stale" or "ok"
+end
+
 --- Everything under `scope`, as dashboard rows.
 ---
 --- Synchronous, and that is a deliberate bound rather than an oversight: the
@@ -272,6 +286,7 @@ function M.scan(scope, arg)
         status = status,
         sidecar = sidecar,
         age = age,
+        translation = M.translation(path, kind),
       }
     end
   end

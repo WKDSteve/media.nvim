@@ -162,7 +162,9 @@ before you press one.
                           vtt      <file>.vtt   (WebVTT)
                         With `task=translate` the text is English and goes to
                         a file of its own: <file>.transcript.EN.md,
-                        <file>.EN.srt, <file>.EN.vtt.
+                        <file>.EN.srt, <file>.EN.vtt. A recording that has
+                        only the translation shows as "translation only" in
+                        the dashboard; its transcript counts as missing.
                         An unknown `out=` is rejected before the run
                         starts, not after minutes of waiting.
                         A file that is there already is written over only
