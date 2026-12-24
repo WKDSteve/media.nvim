@@ -276,6 +276,11 @@ function M.frames(path, opts, callback)
         finish(nil, "no frames were written — the offset may be past the end of the file")
         return
       end
+      -- `ensure` only looked at frame 1; without this the trim by age takes the others from under it, and
+      -- the run is one frame long from then on.
+      for _, png in ipairs(pngs) do
+        require("media.core.cache").keep(png)
+      end
       finish(pngs, nil)
     end, { priority = "high" })
   end)
