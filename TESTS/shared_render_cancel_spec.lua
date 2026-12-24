@@ -15,7 +15,7 @@ return function(H)
   local proc = require("media.core.proc")
   local real = { find = bin.find, probe = probe.probe, system = vim.system, stop = proc.stop }
 
-  local dir = vim.fn.tempname()
+  local dir = vim.fs.normalize(vim.fn.tempname())
   vim.fn.mkdir(dir .. "/cache", "p")
   config.setup({ cache = { dir = dir .. "/cache" } })
   bin.find = function(name)
