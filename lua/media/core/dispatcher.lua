@@ -353,6 +353,8 @@ function M.transcribe(path, opts, callback)
     -- not as they finish: the point of the report is the wait that follows
     -- it, and a step named on completion labels the one already over.
     fan_phase("normalize", nil)
+    -- given up from within `on_phase`: nobody is left to do the work for
+    if #job.waiters == 0 then return end
 
     local normalize_handle = require("media.core.normalize").normalize(path, function(wav, nerr)
       if not wav then
@@ -364,6 +366,7 @@ function M.transcribe(path, opts, callback)
       -- the two can differ, and the id worth showing is the one actually
       -- about to spend the next several minutes.
       fan_phase("transcribe", engine.id)
+      if #job.waiters == 0 then return end
 
       local engine_job = engine.transcribe(
         wav,
