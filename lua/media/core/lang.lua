@@ -261,6 +261,15 @@ function M.normalize(input)
     )
 end
 
+--- What a run's text is a translation into, for a file name and a title: `"EN"` for
+--- `task = "translate"` (English is the only target the engines have), nil for the spoken
+--- language. Upper case, as language.nvim names its copies (`name.EN.md`).
+---@param task string|nil
+---@return string|nil
+function M.target(task)
+  return task == "translate" and "EN" or nil
+end
+
 --- Every code Whisper knows, sorted — for completion and `:checkhealth`.
 ---@return string[]
 function M.codes()

@@ -26,9 +26,11 @@ local SUFFIX = ".srt"
 --- sidecar whose name begins with the video's own, so nothing is given up for
 --- it.
 ---@param path string
+---@param task string|nil  # `"translate"`: the file of the translation, `<file>.EN.srt`
 ---@return string
-function M.path(path)
-  return path .. SUFFIX
+function M.path(path, task)
+  local target = require("media.core.lang").target(task)
+  return path .. (target and ("." .. target) or "") .. SUFFIX
 end
 
 --- `HH:MM:SS,mmm` — SubRip's timestamp, and the comma is not a typo.

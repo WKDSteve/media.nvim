@@ -173,7 +173,8 @@ function M.is_sidecar(path)
   for _, suffix in pairs(SIDECAR) do
     if #path > #suffix and path:sub(-#suffix) == suffix then return true end
   end
-  return false
+  -- the translation next to a transcript, `media.output.sidecar`
+  return path:match(".%.transcript%.EN%.md$") ~= nil
 end
 
 --- The verb this kind's text operation goes by, for a dashboard row and for

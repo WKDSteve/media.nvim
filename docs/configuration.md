@@ -332,7 +332,9 @@ transcribe = {
 
 `output` picks where a finished transcript goes: `"buffer"` a scratch
 window, `"sidecar"` a `<file>.transcript.md`, and `"srt"`/`"vtt"` subtitle
-files written beside the source as `<file>.srt`/`<file>.vtt`. The default
+files written beside the source as `<file>.srt`/`<file>.vtt`. With
+`task = "translate"` the names carry the language (`<file>.transcript.EN.md`,
+`<file>.EN.srt`), so a translation never replaces the transcript. The default
 stays the buffer because a machine transcript is worth reading before it is
 worth keeping; `:Media transcribe out=` overrides it per call.
 

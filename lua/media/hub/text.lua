@@ -396,10 +396,11 @@ end
 ---@param path string
 ---@param kind Media.Hub.Kind
 ---@param mode string|nil
+---@param task string|nil  # audio and video: see `media.output.written_path`
 ---@return string|nil
-function M.written_path(path, kind, mode)
+function M.written_path(path, kind, mode, task)
   if kind == "audio" or kind == "video" then
-    return require("media.output").written_path(path, mode)
+    return require("media.output").written_path(path, mode, task)
   end
   if mode == "sidecar" then return require("media.hub.kinds").sidecar(path, kind) end
   return nil

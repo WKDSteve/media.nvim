@@ -58,9 +58,14 @@ local output = require("media.output")
 output.MODES                            -- { "buffer", "sidecar", "srt", "vtt" }
 output.is_mode("srt")                   -- true; check this BEFORE a run, not after
 output.written_path(path, "srt")        -- "<path>.srt", or nil for a buffer
+output.written_path(path, "srt", "translate") -- "<path>.EN.srt", the file of a translation
 output.deliver(path, transcript, "srt") -- ok, err
 output.deliver(path, transcript, "srt", { force = true }) -- write over an existing file
 ```
+
+`transcript.task` is what the run was asked for. `"translate"` sends `deliver`
+to the file of the translation (`<path>.transcript.EN.md`, `<path>.EN.srt`,
+`<path>.EN.vtt`), never to the one of the transcript.
 
 A file that is there already is not written over without a question. `deliver`
 then returns `nil`, and `opts.on_done(ok, err, kept)` gets the outcome; it is
@@ -203,4 +208,5 @@ Which media files below a folder have a transcript is
 `{ root, transcripts = { [path] = "ok" | "stale" }, partial, entries }`.
 
 After media.nvim wrote a sidecar it fires `User MediaTranscriptWritten` with
-`data = { path = <the media file> }`.
+`data = { path = <the media file> }`. A translation fires nothing: it is not
+the transcript of the file.

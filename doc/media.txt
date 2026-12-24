@@ -160,6 +160,9 @@ before you press one.
                           sidecar  <file>.transcript.md
                           srt      <file>.srt   (SubRip)
                           vtt      <file>.vtt   (WebVTT)
+                        With `task=translate` the text is English and goes to
+                        a file of its own: <file>.transcript.EN.md,
+                        <file>.EN.srt, <file>.EN.vtt.
                         An unknown `out=` is rejected before the run
                         starts, not after minutes of waiting.
                         A file that is there already is written over only

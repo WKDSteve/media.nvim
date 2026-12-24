@@ -514,6 +514,7 @@ local function start(entries, action, winid, force)
 
   local overwrite = require("media.output.overwrite")
   local hub = require("media.hub.text")
+  local task = require("media.output").task(action.opts and action.opts.task)
   ---@type string[]
   local there = {}
   ---@type table<string, true>
@@ -521,7 +522,7 @@ local function start(entries, action, winid, force)
   ---@type Media.Hub.Entry[]
   local rest = {}
   for _, entry in ipairs(entries) do
-    local target = hub.written_path(entry.path, entry.kind, action.mode)
+    local target = hub.written_path(entry.path, entry.kind, action.mode, task)
     if overwrite.exists(target) then
       there[#there + 1] = target
       approved[entry.path] = true
