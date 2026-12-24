@@ -17,6 +17,10 @@ local failed = require("media.core.proc").failed
 
 local M = {}
 
+--- The running conversions by output, for whichever caller is the last to give one up.
+---@type table<string, vim.SystemObj>
+local running = {}
+
 --- The argv for one conversion.
 ---
 --- Pure and public for the same reason `frame.args` is: the argument order is
@@ -58,16 +62,15 @@ function M.normalize(path, callback)
   local cfg = require("media.config").get()
 
   local cancelled = false
-  ---@type vim.SystemObj|nil
-  local proc = nil
+  ---@type { cancel: fun(): boolean }|nil
+  local queued = nil
+  local wav_path = nil
   local handle = {
     cancel = function()
       cancelled = true
-      if proc then
-        pcall(function()
-          require("media.core.proc").stop(proc)
-        end)
-        proc = nil
+      -- Stopped only once nobody waits for it: a run in another language needs the same WAV.
+      if queued and queued.cancel() and running[wav_path] then
+        require("media.core.proc").stop(running[wav_path])
       end
     end,
   }
@@ -104,13 +107,14 @@ function M.normalize(path, callback)
       return
     end
 
-    require("media.core.cache").ensure(out, function(done, tmp)
+    wav_path = out
+    queued = require("media.core.cache").ensure(out, function(done, tmp)
       local argv = M.args({ ffmpeg = bin, path = path, out = tmp })
-      proc = vim.system(
+      running[out] = vim.system(
         argv,
         { text = true, timeout = cfg.transcribe.normalize_timeout_ms },
         function(result)
-          proc = nil
+          running[out] = nil
           if failed(result) then
             local stderr = (result.stderr or ""):gsub("%s+$", "")
             done(stderr ~= "" and stderr or exit_message("ffmpeg", result.code, result.signal))
