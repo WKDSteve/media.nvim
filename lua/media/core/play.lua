@@ -77,7 +77,13 @@ function M.play(path)
   if ok_open then return open_default(path) end
 
   if type(vim.ui.open) == "function" then
-    local ok = pcall(vim.ui.open, path)
+    local opts
+    if vim.fn.has("win32") == 1 then
+      -- not its default command there, which reads the path as command text
+      opts = { cmd = { "rundll32.exe", "url.dll,FileProtocolHandler" } }
+      path = vim.fn.fnamemodify(path, ":p"):gsub("/", "\\")
+    end
+    local ok = pcall(vim.ui.open, path, opts)
     return ok, ok and nil or "vim.ui.open failed"
   end
 
