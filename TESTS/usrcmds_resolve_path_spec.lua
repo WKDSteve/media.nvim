@@ -27,6 +27,13 @@ return function(H)
   )
   vim.env.MEDIA_USRCMDS_SPEC_VAR = nil
 
+  -- ── a name ffmpeg would read as an option or a protocol stays a file ────
+  H.eq(usrcmds.resolve_path("-clip.mp4"), "./-clip.mp4", "a leading dash is an option to ffmpeg")
+  H.eq(usrcmds.resolve_path("12:30.mp4"), "./12:30.mp4", "`12:` is a protocol to ffmpeg")
+  H.eq(usrcmds.resolve_path("sub/12:30.mp4"), "sub/12:30.mp4", "a colon after a slash is harmless")
+  H.eq(usrcmds.resolve_path("clip.mp4"), "clip.mp4", "an ordinary name is left alone")
+  H.eq(usrcmds.resolve_path("https://x/a.mp4"), "https://x/a.mp4", "a URL is left alone")
+
   -- ── an empty argument falls back to the cursor/buffer target, not "" ───
   H.eq(
     usrcmds.resolve_path(""),
