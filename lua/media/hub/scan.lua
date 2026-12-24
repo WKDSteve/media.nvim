@@ -105,7 +105,10 @@ local ALWAYS_EXCLUDE = {
 function M.root(scope, arg)
   scope = scope or "cwd"
 
-  if scope == "cwd" then return vim.fs.normalize(uv.cwd() or vim.fn.getcwd()) end
+  -- A `$NAME` in the name of a folder is part of the name; what was typed is expanded below, once.
+  local literal = { expand_env = false }
+
+  if scope == "cwd" then return vim.fs.normalize(uv.cwd() or vim.fn.getcwd(), literal) end
 
   if scope == "cfile" then
     -- The current buffer's *directory*, as in `images.browse.roots()`: the
@@ -113,7 +116,7 @@ function M.root(scope, arg)
     -- resolving to a single file would make the dashboard a one-row list.
     local name = vim.api.nvim_buf_get_name(0)
     if name == "" then return nil, "the current buffer has no file path" end
-    return vim.fs.normalize(vim.fn.fnamemodify(name, ":p:h"))
+    return vim.fs.normalize(vim.fn.fnamemodify(name, ":p:h"), literal)
   end
 
   if scope == "path" then
@@ -122,7 +125,7 @@ function M.root(scope, arg)
     end
     local expanded = vim.fn.fnamemodify(expand_path(arg), ":p")
     if vim.fn.isdirectory(expanded) == 0 then return nil, "not a directory: " .. arg end
-    return vim.fs.normalize(expanded)
+    return vim.fs.normalize(expanded, literal)
   end
 
   return nil, ("unknown scope: %s (expected cfile, cwd or path=<dir>)"):format(tostring(scope))
