@@ -96,14 +96,16 @@ function M.bind(bufnr, winid, state)
   local ok, contextmenu = pcall(require, "lib.nvim.contextmenu")
   if not ok or type(contextmenu.bind_buffer) ~= "function" then return end
 
-  contextmenu.bind_buffer(bufnr, function()
+  contextmenu.bind_buffer(bufnr, function(click)
     -- Read at open time, not at bind time: which rows are marked, and which
     -- row the click landed on, are both later facts than this binding.
     local chosen = {}
     for _, entry in ipairs(state.entries) do
       if state.marked[entry.path] then chosen[#chosen + 1] = entry end
     end
-    if #chosen == 0 and vim.api.nvim_win_is_valid(winid) then
+    -- No row was hit (below the last one): only a marked set is left to act on. An older lib.nvim passes nothing.
+    local missed = click ~= nil and click.line == nil
+    if #chosen == 0 and not missed and vim.api.nvim_win_is_valid(winid) then
       local under = state.entries[vim.api.nvim_win_get_cursor(winid)[1]]
       if under then chosen = { under } end
     end
