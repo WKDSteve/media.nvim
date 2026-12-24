@@ -26,6 +26,7 @@
 -- Resolved at load, on the main loop: it is called from `vim.system`'s
 -- `on_exit`, a fast event context, where a first `require` can fail.
 local exit_message = require("media.core.proc").exit_message
+local failed = require("media.core.proc").failed
 
 local M = {}
 
@@ -264,9 +265,9 @@ function M.probe(path, callback)
   -- otherwise break this module's own "callback runs exactly once" promise
   -- and leave `inflight[path]` populated forever for every waiter after it.
   local ok, spawn_err = pcall(vim.system, argv, { text = true, timeout = timeout }, function(result)
-    if result.code ~= 0 then
+    if failed(result) then
       local stderr = (result.stderr or ""):gsub("%s+$", "")
-      finish(nil, stderr ~= "" and stderr or exit_message("ffprobe", result.code))
+      finish(nil, stderr ~= "" and stderr or exit_message("ffprobe", result.code, result.signal))
       return
     end
 
