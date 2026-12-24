@@ -33,6 +33,7 @@
 -- Resolved at load, on the main loop: it is called from `vim.system`'s
 -- `on_exit`, a fast event context, where a first `require` can fail.
 local exit_message = require("media.core.proc").exit_message
+local failed = require("media.core.proc").failed
 
 local M = {}
 
@@ -239,12 +240,12 @@ function M.frames(path, opts, callback)
       })
       proc = vim.system(argv, { text = true, timeout = cfg.timeout_ms }, function(result)
         proc = nil
-        if result.code ~= 0 then
+        if failed(result) then
           for _, tout in ipairs(tmp_outs) do
             uv.fs_unlink(tout)
           end
           local stderr = (result.stderr or ""):gsub("%s+$", "")
-          done(stderr ~= "" and stderr or exit_message("ffmpeg", result.code))
+          done(stderr ~= "" and stderr or exit_message("ffmpeg", result.code, result.signal))
           return
         end
         -- Promote the leading run that actually exists, mirroring

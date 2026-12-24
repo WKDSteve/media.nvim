@@ -50,6 +50,19 @@ local NTSTATUS = {
   [3221226505] = "it aborted (0xC0000409)",
 }
 
+--- Whether a finished process failed.
+---
+--- **The exit code alone does not say.** On Unix a process that died of a
+--- signal -- a segfault, or the kernel's out-of-memory killer -- is reported
+--- by `vim.system` as `code = 0` with the signal beside it. Read as a success,
+--- the half-written output of a killed `ffmpeg` is renamed into the cache and
+--- served from there from then on.
+---@param result vim.SystemCompleted
+---@return boolean
+function M.failed(result)
+  return result.code ~= 0 or (result.signal or 0) ~= 0
+end
+
 --- The message for a process that exited with `code` and printed nothing
 --- useful: the code, plus what it means when it is one of the Windows
 --- "could not run at all" codes.
@@ -58,8 +71,13 @@ local NTSTATUS = {
 --- fast event context.
 ---@param label string  # the binary's name, e.g. "ffmpeg"
 ---@param code integer|nil
+---@param signal integer|nil  # see `M.failed`
 ---@return string
-function M.exit_message(label, code)
+function M.exit_message(label, code, signal)
+  if code == 0 and signal and signal ~= 0 then
+    local hint = signal == 9 and " (SIGKILL, often the kernel running out of memory)" or ""
+    return ("%s was killed by signal %d%s"):format(label, signal, hint)
+  end
   local base = ("%s exited with %s"):format(label, tostring(code))
   local meaning = code and NTSTATUS[code]
   if meaning then return ("%s: %s"):format(base, meaning) end
