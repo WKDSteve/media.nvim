@@ -273,6 +273,18 @@ function pump()
   end
 end
 
+--- Note that `out` was used. The trim by age counts from the last use, so a still-used file is not thrown
+--- out at day 30. Touched at most once a day (never on every hover).
+---@param out string
+---@return nil
+function M.keep(out)
+  local stat = uv.fs_stat(out)
+  local now = os.time()
+  if stat and stat.mtime and stat.mtime.sec < now - TOUCH_AFTER then
+    pcall(uv.fs_utime, out, now, now)
+  end
+end
+
 --- Render `out` unless it is already there, and call back with its path.
 ---
 --- `render(done, tmp)` is only ever invoked when the file is genuinely
@@ -298,10 +310,7 @@ function M.ensure(out, render, callback, opts)
 
   local hit = uv.fs_stat(out)
   if hit then
-    -- A hit keeps the file alive: the trim by age counts from the last use, so a still-used file is not
-    -- thrown out at day 30. Touched at most once a day (one syscall, never on every hover).
-    local now = os.time()
-    if hit.mtime and hit.mtime.sec < now - TOUCH_AFTER then pcall(uv.fs_utime, out, now, now) end
+    M.keep(out)
     vim.schedule(function()
       callback(out, nil)
     end)
