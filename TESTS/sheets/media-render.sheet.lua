@@ -8,7 +8,7 @@ return {
   feature = "media.stills",
   sizes = { { rows = 40, cols = 120 } },
   -- the system opener of lib.nvim, for the last step (`_G.opened()` in _helpers.lua)
-  fakes = { "explorer", "xdg-open", "open" },
+  fakes = { "explorer", "rundll32", "xdg-open", "open" },
   requires = {
     {
       lua = [[vim.fn.executable("ffmpeg") == 1 and vim.fn.executable("ffprobe") == 1]],

@@ -2,7 +2,7 @@
 -- of an error (media.nvim 'fix(player)': an mpv that cannot be started). mpv is a recording stand-in (`fakes`): the
 -- sheet proves what would be started; that a window opens, plays with sound and closes again is a person's (the live
 -- plan's section 6, the manual line). `:Media window at=1` is read from the recorded argv as well: `--start=1` is one argument on every system.
--- Without a `player` the file goes to the system opener of lib.nvim (explorer, open, xdg-open), stand-ins as well.
+-- Without a `player` the file goes to the system opener of lib.nvim (rundll32, open, xdg-open), stand-ins as well.
 return {
   id = "media.play",
   feature = "media.play",
@@ -10,7 +10,7 @@ return {
   task = "media.nvim/live-plan-media-live-testing-plan-sortieren-erledigtes-abhak",
   engine = "rpc",
   sizes = { { rows = 40, cols = 120 } },
-  fakes = { "mpv", "explorer", "xdg-open", "open" },
+  fakes = { "mpv", "explorer", "rundll32", "xdg-open", "open" },
   requires = {
     {
       lua = [[vim.fn.executable("ffmpeg") == 1 and vim.fn.executable("ffprobe") == 1]],

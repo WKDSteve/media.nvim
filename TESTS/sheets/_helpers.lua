@@ -402,27 +402,27 @@ function _G.line_with(text)
   return ""
 end
 
----The calls of the system opener stand-ins (`fakes = { "explorer", "xdg-open", "open" }`), in that order.
+---The calls of the system opener stand-ins (`fakes = { "explorer", "rundll32", "xdg-open", "open" }`), in that order.
 ---@return { program: string, argv: string[], cwd: string }[]
 function _G.opened()
   local out = {}
-  for _, program in ipairs({ "explorer", "xdg-open", "open" }) do
+  for _, program in ipairs({ "explorer", "rundll32", "xdg-open", "open" }) do
     vim.list_extend(out, _G.calls(program))
   end
   return out
 end
 
----On Windows lib.nvim's open_default starts `explorer.exe`, which a `.cmd` stand-in cannot catch; strip the `.exe`
----before its detached run, so the stand-in `explorer` is started instead (as markdown.nvim's opener sheets do;
+---On Windows lib.nvim's open_default starts `rundll32.exe` or `explorer.exe` by its full path, which a `.cmd` stand-in
+---cannot catch; strip the folder and the `.exe` before its detached run, so the stand-in is started instead (as markdown.nvim's opener sheets do;
 ---testing.nvim task fakes-unter-windows-exe-namen-explorer-exe-rundll32-exe-und). Under WSL open_default starts
----the Windows `explorer.exe` through interop (a window on the desktop, never the stand-in): the same strip sends
----it to the stand-in `explorer` there. Elsewhere nothing changes.
+---the Windows program through interop (a window on the desktop, never the stand-in): the same strip sends
+---it to the stand-in there. Elsewhere nothing changes.
 function _G.opener_bare_name()
   if vim.fn.has("win32") == 0 and not require("lib.nvim.cross.platform.is_wsl")() then return end
   local run = require("lib.nvim.cross.run")
   local detached = run.run_detached
   run.run_detached = function(argv, opts)
-    argv[1] = argv[1]:gsub("%.exe$", "")
+    argv[1] = argv[1]:match("[^/\\]+$"):gsub("%.exe$", "")
     return detached(argv, opts)
   end
 end
