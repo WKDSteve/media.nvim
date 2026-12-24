@@ -427,11 +427,7 @@ function M.deliver(path, result, mode)
   if mode == "sidecar" then
     local out = require("media.hub.kinds").sidecar(path, result.kind)
     if not out then return false, "this kind of file has no sidecar" end
-    local fd, err = io.open(out, "w")
-    if not fd then return false, err or ("could not open " .. out) end
-    fd:write(sidecar_content(path, result))
-    fd:close()
-    return true, nil
+    return require("media.util.write").write(out, sidecar_content(path, result))
   end
 
   if mode ~= "buffer" then
