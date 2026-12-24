@@ -374,7 +374,7 @@ and `<Esc>` is the same.
 | --- | --- |
 | The file is there when the command starts | The question comes **before** the run; after a no nothing runs |
 | Several files at once (dashboard, tree) | One question for all of them, with "Only the others" to leave out those that have a text |
-| The file came to be during the run, or was changed after your yes (unsaved changes in an open buffer count) | The question comes at the end, for that file. After a no the new text is in a buffer, and the message names it |
+| The file came to be during the run, or was changed after your yes (typing in an open buffer counts; unsaved changes from before are named in the first question) | The question comes at the end, for that file. After a no the new text is in a buffer, and the message names it |
 | `:Media! transcribe …`, `:Media! text …` | Written without a question |
 | No UI (`nvim --headless`) | Refused with a message; `!` or `force = true` writes |
 

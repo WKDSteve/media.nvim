@@ -105,10 +105,11 @@ return function(H)
 
     -- unsaved changes: those of this file's buffer count, those of the other one's do not
     for _, case in ipairs({ { path = side, asks = 2 }, { path = wrong, asks = 1 } }) do
-      reset({ "Overwrite", "Overwrite" })
       local bufnr = vim.fn.bufadd(case.path)
+      reset({ "Overwrite", "Overwrite" }, function()
+        vim.api.nvim_buf_set_lines(bufnr, 0, -1, false, { "being corrected" })
+      end)
       vim.fn.bufload(bufnr)
-      vim.api.nvim_buf_set_lines(bufnr, 0, -1, false, { "being corrected" })
       usrcmds.run("transcribe", film, { output = "sidecar" })
       wait("written", function()
         return read(side):find("new", 1, true) ~= nil
