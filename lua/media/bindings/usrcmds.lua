@@ -227,11 +227,43 @@ local function engine_available(engine)
   return ok and avail == true
 end
 
+---@internal
+--- Ask about a file the run would write over -- before the run, which is minutes. True when it was
+--- asked (or refused): a yes starts the action again with `force`.
+---@param action "text"|"transcribe"
+---@param path string
+---@param opts table|nil
+---@param target string|nil  # the file the run is going to write
+---@return boolean
+local function asked_first(action, path, opts, target)
+  local overwrite = require("media.output.overwrite")
+  if (opts and opts.force) or not overwrite.exists(target) then return false end
+  ---@cast target string
+  if overwrite.headless() then
+    say(overwrite.refusal({ target }), vim.log.levels.WARN)
+    return true
+  end
+  -- the answer may come after a `:cd`, or after the configuration changed
+  local full = vim.fn.fnamemodify(path, ":p")
+  local again = vim.tbl_extend("force", opts or {}, {
+    force = true,
+    output = (opts and opts.output) or require("media.config").get().transcribe.output,
+  })
+  overwrite.ask({ target }, nil, function(yes)
+    if yes then
+      M.run(action, full, again)
+    else
+      say(target .. " is unchanged")
+    end
+  end)
+  return true
+end
+
 --- Perform one action on one path. The single body behind both the commands and
 --- the keymaps.
 ---@param action "probe"|"frame"|"sheet"|"waveform"|"spectrogram"|"text"|"transcribe"|"play"|"window"
 ---@param path string
----@param opts table|nil  # forwarded to frame/sheet/window
+---@param opts table|nil  # forwarded to frame/sheet/window; `force` (text, transcribe): write over an existing file without a question
 ---@return nil
 function M.run(action, path, opts)
   local ui = require("media.ui")
@@ -324,6 +356,8 @@ function M.run(action, path, opts)
       return
     end
 
+    if asked_first(action, path, opts, hub.written_path(path, kind, mode)) then return end
+
     local labels = {
       image = "reading the image",
       pdf = "extracting text",
@@ -344,19 +378,32 @@ function M.run(action, path, opts)
           say(err or "could not turn this file into text", vim.log.levels.ERROR)
           return
         end
-        local ok, derr = hub.deliver(path, result, mode)
-        if not ok then
-          if progress then progress.finish("failed") end
-          say(derr or "could not deliver the text", vim.log.levels.ERROR)
-          return
+        ---@param ok boolean
+        ---@param derr string|nil
+        ---@param kept integer|nil
+        local function delivered(ok, derr, kept)
+          if not ok then
+            if progress then progress.finish(kept and "not written" or "failed") end
+            say(
+              derr or "could not deliver the text",
+              kept and vim.log.levels.WARN or vim.log.levels.ERROR
+            )
+            return
+          end
+          local written = hub.written_path(path, kind, mode)
+          local done = written and ("wrote " .. written) or ("%s: done"):format(kinds.verb(kind))
+          if progress then
+            progress.finish(done)
+          elseif written then
+            say(done)
+          end
         end
-        local written = hub.written_path(path, kind, mode)
-        local done = written and ("wrote " .. written) or ("%s: done"):format(kinds.verb(kind))
-        if progress then
-          progress.finish(done)
-        elseif written then
-          say(done)
-        end
+        local ok, derr, kept =
+          hub.deliver(path, result, mode, { force = opts and opts.force, on_done = delivered })
+        if ok ~= nil then return delivered(ok, derr, kept) end
+        -- the run is over, only the question is open
+        if progress then progress.finish("done, the file is there already") end
+        progress = nil
       end
     )
 
@@ -390,6 +437,8 @@ function M.run(action, path, opts)
       return
     end
 
+    if asked_first(action, path, opts, output.written_path(path, mode)) then return end
+
     -- Transcription is minutes, not seconds (ROADMAP.md's "Risks and known
     -- traps"), and a run used to say "transcribing…" once and then go silent
     -- for all of them. `progress` is the live indicator; the notify stays as
@@ -413,29 +462,46 @@ function M.run(action, path, opts)
           say(err or "transcription failed", vim.log.levels.ERROR)
           return
         end
-        local ok, derr = output.deliver(path, transcript, mode)
-        if not ok then
-          if progress then progress.finish("failed") end
-          say(derr or "could not deliver the transcript", vim.log.levels.ERROR)
-          return
+        ---@param ok boolean
+        ---@param derr string|nil
+        ---@param kept integer|nil
+        local function delivered(ok, derr, kept)
+          if not ok then
+            if progress then progress.finish(kept and "not written" or "failed") end
+            say(
+              derr or "could not deliver the transcript",
+              kept and vim.log.levels.WARN or vim.log.levels.ERROR
+            )
+            return
+          end
+          -- Every mode that produces a file says which one, and `written_path`
+          -- is the only thing that knows the mapping — a buffer answers nil and
+          -- is its own confirmation.
+          --
+          -- Said once, through whichever channel exists: the indicator carries
+          -- the completion message when there is one, and the notify is the
+          -- fallback when there is not. `replacer.nvim` reports the same way
+          -- (`h:finish("128 matches in 19 files")`, no second notification) —
+          -- reported twice, the `notify` style prints the same line under two
+          -- different prefixes.
+          local written = output.written_path(path, mode)
+          local done = written and ("wrote " .. written) or "transcribed"
+          if progress then
+            progress.finish(done)
+          elseif written then
+            say(done)
+          end
         end
-        -- Every mode that produces a file says which one, and `written_path`
-        -- is the only thing that knows the mapping — a buffer answers nil and
-        -- is its own confirmation.
-        --
-        -- Said once, through whichever channel exists: the indicator carries
-        -- the completion message when there is one, and the notify is the
-        -- fallback when there is not. `replacer.nvim` reports the same way
-        -- (`h:finish("128 matches in 19 files")`, no second notification) —
-        -- reported twice, the `notify` style prints the same line under two
-        -- different prefixes.
-        local written = output.written_path(path, mode)
-        local done = written and ("wrote " .. written) or "transcribed"
-        if progress then
-          progress.finish(done)
-        elseif written then
-          say(done)
-        end
+        local ok, derr, kept = output.deliver(
+          path,
+          transcript,
+          mode,
+          { force = opts and opts.force, on_done = delivered }
+        )
+        if ok ~= nil then return delivered(ok, derr, kept) end
+        -- the run is over, only the question is open
+        if progress then progress.finish("done, the file is there already") end
+        progress = nil
       end
     )
 
@@ -712,11 +778,12 @@ function M.register()
             desc = "Where the text goes: buffer, sidecar, or srt/vtt for audio and video",
           },
         },
-        desc = "Anything to text :Media text [path] [out=buffer|sidecar|srt|vtt]",
+        bang = true,
+        desc = "Anything to text, ! overwrites :Media[!] text [path] [out=buffer|sidecar|srt|vtt]",
         run = function(ctx)
           local path = require_path(ctx, "Media text")
           if not path then return end
-          M.run("text", path, { output = (ctx.kv or {}).out })
+          M.run("text", path, { output = (ctx.kv or {}).out, force = ctx.bang or nil })
         end,
       },
 
@@ -750,7 +817,8 @@ function M.register()
             desc = "Where the transcript goes: buffer, sidecar, srt or vtt",
           },
         },
-        desc = "Speech to text  :Media transcribe [path] [engine=] [lang=] [model=] [task=transcribe|translate] [out=buffer|sidecar|srt|vtt]",
+        bang = true,
+        desc = "Speech to text, ! overwrites  :Media[!] transcribe [path] [engine=] [lang=] [model=] [task=transcribe|translate] [out=buffer|sidecar|srt|vtt]",
         run = function(ctx)
           local path = require_path(ctx, "Media transcribe")
           if not path then return end
@@ -761,6 +829,7 @@ function M.register()
             model = kv.model,
             task = kv.task,
             output = kv.out,
+            force = ctx.bang or nil,
           })
         end,
       },
@@ -872,9 +941,10 @@ function M.register_fallback()
       say("Media: no file given, and none under the cursor", vim.log.levels.WARN)
       return
     end
-    M.run(sub, path)
+    M.run(sub, path, { force = cmd.bang or nil })
   end, {
     nargs = "*",
+    bang = true,
     complete = function(arg_lead, line)
       if line:match("^%s*Media%s+%S*$") then
         return vim.tbl_filter(function(name)

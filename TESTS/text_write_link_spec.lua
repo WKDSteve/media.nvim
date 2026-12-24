@@ -18,7 +18,7 @@ return function(H)
 
   local ok, err = pcall(function()
     local transcript = { engine = "fake", segments = { { s = 0, e = 1, text = "new" } } }
-    H.eq(output.deliver(dir .. "/b.mkv", transcript, "sidecar"), true)
+    H.eq(output.deliver(dir .. "/b.mkv", transcript, "sidecar", { force = true }), true)
     H.eq(uv.fs_lstat(link).type, "link")
     H.match(table.concat(vim.fn.readfile(dir .. "/notes/b.md"), "\n"), "new")
   end)

@@ -42,8 +42,8 @@ subcommand and every path argument completes with `<Tab>`.
 | `:Media waveform [path] [width=…] [height=…]` | render and show a waveform picture |
 | `:Media spectrogram [path] [width=…] [height=…]` | render and show a spectrogram |
 | `:Media dashboard [cfile\|cwd] [path=<dir>]` | one list across image/pdf/audio/video, and whether their text is missing, stale or fine |
-| `:Media text [path] [out=]` | anything to text — image → OCR, PDF → extract, audio/video → transcribe |
-| `:Media transcribe [path] [engine=] [lang=] [model=] [task=] [out=]` | speech to text — a buffer, a `.transcript.md` sidecar, or `.srt`/`.vtt` subtitles |
+| `:Media[!] text [path] [out=]` | anything to text — image → OCR, PDF → extract, audio/video → transcribe; asks before it writes over a file, `!` does not |
+| `:Media[!] transcribe [path] [engine=] [lang=] [model=] [task=] [out=]` | speech to text — a buffer, a `.transcript.md` sidecar, or `.srt`/`.vtt` subtitles; asks before it writes over a file, `!` does not |
 | `:Media engines` | list registered transcription engines and their availability |
 | `:Media play [path]` | hand the file to an external player |
 | `:Media window [path] [at=…]` | play in a real mpv window, from `at` |

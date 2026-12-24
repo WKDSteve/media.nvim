@@ -172,6 +172,9 @@ a real ratio (`4/12`), which it can here and cannot inside a single
 transcription — *files done of files asked* has a denominator, where "38%
 through this audio" would be a guess.
 
+Texts that are there already are asked about once, before the first run: see
+[A file that is there already](#a-file-that-is-there-already).
+
 A failure does not stop the batch: a file that cannot be read is one row's
 problem, and eleven transcripts are worth more than an error message. Whatever
 failed is listed by name at the end. `progress_style = "float"` gives the batch
@@ -276,6 +279,10 @@ images.nvim is not installed — it is the plugin that owns OCR in this ecosyste
 tesseract was not found — install tesseract, or set images.nvim's `ocr.bin`
 ```
 
+A text that is there already is not written over without a question, and
+`:Media! text` writes without one: see
+[A file that is there already](#a-file-that-is-there-already).
+
 Audio and video get the same live indicator, cancel key and `progress_style`
 as `:Media transcribe`, because they are the same run.
 
@@ -343,6 +350,21 @@ Both subtitle suffixes are appended to the *full* file name, so `talk.mp4`
 becomes `talk.mp4.srt`. `talk.mp4` and `talk.mov` in one directory therefore
 cannot overwrite each other's subtitles, and mpv and VLC autoload that form
 regardless.
+
+### A file that is there already
+
+A sidecar is meant to be corrected by hand, so `:Media transcribe`,
+`:Media text`, the dashboard and the tree action ask before they write over
+one, over subtitles, or over an `.ocr.md`/`.text.md`. "Cancel" is the default,
+and `<Esc>` is the same.
+
+| When | What happens |
+| --- | --- |
+| The file is there when the command starts | The question comes **before** the run; after a no nothing runs |
+| Several files at once (dashboard, tree) | One question for all of them, with "Only the others" to leave out those that have a text |
+| The file came to be during the run | The question comes at the end. After a no the new text is in a buffer, and the message names it |
+| `:Media! transcribe …`, `:Media! text …` | Written without a question |
+| No UI (`nvim --headless`) | Refused with a message; `!` or `force = true` writes |
 
 An `out=` this command does not recognise is rejected **before** the run
 starts rather than after it: transcription is minutes, and a typo discovered

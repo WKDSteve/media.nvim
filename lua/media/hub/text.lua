@@ -415,19 +415,21 @@ end
 ---@param path string
 ---@param result Media.Hub.Text
 ---@param mode string|nil  # default `transcribe.output`
----@return boolean ok
+---@param opts Media.Output.DeliverOpts|nil  # `force`, and who hears the answer when a file is there already
+---@return boolean|nil ok  # nil: asked whether to overwrite, `opts.on_done` gets the outcome
 ---@return string|nil err
-function M.deliver(path, result, mode)
+---@return integer|nil kept  # the buffer that holds a text that was refused
+function M.deliver(path, result, mode, opts)
   mode = (mode and mode ~= "") and mode or require("media.config").get().transcribe.output
 
   if result.transcript then
-    return require("media.output").deliver(path, result.transcript, mode)
+    return require("media.output").deliver(path, result.transcript, mode, opts)
   end
 
   if mode == "sidecar" then
     local out = require("media.hub.kinds").sidecar(path, result.kind)
     if not out then return false, "this kind of file has no sidecar" end
-    return require("media.util.write").write(out, sidecar_content(path, result))
+    return require("media.output.overwrite").write(out, sidecar_content(path, result), opts)
   end
 
   if mode ~= "buffer" then

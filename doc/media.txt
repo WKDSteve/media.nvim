@@ -142,6 +142,8 @@ before you press one.
                         a reader gets. Every dependency is soft: a missing
                         images.nvim costs OCR and nothing else, and says so
                         with the fix.
+                        A text that is there already is written over only
+                        after a question; `:Media! text` does not ask.
 
 :Media transcribe [path] [engine=] [lang=] [model=] [task=] [out=]
                         Speech to text: probe, extract a 16 kHz mono WAV,
@@ -160,6 +162,11 @@ before you press one.
                           vtt      <file>.vtt   (WebVTT)
                         An unknown `out=` is rejected before the run
                         starts, not after minutes of waiting.
+                        A file that is there already is written over only
+                        after a question, asked before the run. `:Media!
+                        transcribe` does not ask; without a UI the command
+                        refuses. When the file came to be during the run and
+                        the answer is no, the new text is in a buffer.
                         Needs one ready engine: `whisper-cli` plus a GGML
                         model, or `whisper-ctranslate2` / `whisper` plus a
                         downloaded model (or `allow_download`). Nothing is

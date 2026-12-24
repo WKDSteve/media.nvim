@@ -208,8 +208,10 @@ end
 ---@param action Media.Hub.Action
 ---@param on_step fun(index: integer, total: integer, entry: Media.Hub.Entry): nil
 ---@param on_done fun(done: integer, failures: { name: string, err: string }[], cancelled: boolean): nil
+---@param opts { force: boolean|table<string, true>|nil }|nil  # write over an existing text without a question: all, or by path of the source
 ---@return { cancel: fun(): nil }
-function M.run_batch(entries, action, on_step, on_done)
+function M.run_batch(entries, action, on_step, on_done, opts)
+  local force = opts and opts.force or false
   local total = #entries
   local index = 0
   local done = 0
@@ -234,20 +236,28 @@ function M.run_batch(entries, action, on_step, on_done)
 
     local hub = require("media.hub.text")
     hub.run(entry.path, action.opts, function(result, err)
-      if not result then
-        failures[#failures + 1] = { name = entry.name, err = err or "failed" }
-      else
-        local ok, derr = hub.deliver(entry.path, result, action.mode)
+      ---@param ok boolean
+      ---@param why string|nil
+      local function settle(ok, why)
         if ok then
           done = done + 1
         else
-          failures[#failures + 1] = { name = entry.name, err = derr or "could not deliver" }
+          failures[#failures + 1] = { name = entry.name, err = why or "could not deliver" }
         end
+        -- Scheduled rather than called straight through: a batch of cache hits
+        -- would otherwise recurse once per file on the same stack, and a
+        -- thousand-file scan is a thousand frames deep.
+        vim.schedule(step)
       end
-      -- Scheduled rather than called straight through: a batch of cache hits
-      -- would otherwise recurse once per file on the same stack, and a
-      -- thousand-file scan is a thousand frames deep.
-      vim.schedule(step)
+
+      if not result then return settle(false, err or "failed") end
+      -- nil: the file came to be since the batch started, and the reader is
+      -- being asked. The next file waits for the answer.
+      local ok, derr = hub.deliver(entry.path, result, action.mode, {
+        force = force == true or (type(force) == "table" and force[entry.path] == true),
+        on_done = settle,
+      })
+      if ok ~= nil then settle(ok, derr) end
     end)
   end
 
