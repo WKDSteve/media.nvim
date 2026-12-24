@@ -142,6 +142,9 @@ function M.validate(opts)
   return clean or opts, problems
 end
 
+-- LUA-98 exception: lib.nvim is a soft dependency of media.nvim and this module has to load
+-- without it, so the config is merged by hand instead of with lib.lua.config.new.
+
 ---@param opts Media.Opts|nil
 ---@return nil
 function M.setup(opts)
