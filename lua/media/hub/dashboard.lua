@@ -453,9 +453,9 @@ end
 --- Run `action` over `entries` and report what happened.
 ---@param entries Media.Hub.Entry[]
 ---@param action Media.Hub.Action
----@param force boolean|table<string, true>  # see `media.hub.actions.run_batch`
+---@param opts { force: boolean|nil, approved: table<string, Media.Output.Approval>|nil }  # see `media.hub.actions.run_batch`
 ---@return nil
-local function run_batch(entries, action, force)
+local function run_batch(entries, action, opts)
   local progress = batch_progress()
   if not progress then say(("%s over %d file(s)…"):format(action.label, #entries)) end
 
@@ -484,7 +484,7 @@ local function run_batch(entries, action, force)
     elseif not shown then
       say(summary)
     end
-  end, { force = force })
+  end, opts)
 
   if progress then progress.on_cancel(job.cancel) end
 end
@@ -499,16 +499,16 @@ end
 ---@return boolean started  # false: refused, there is no UI to ask in
 local function start(entries, action, winid, force)
   ---@param list Media.Hub.Entry[]
-  ---@param approved boolean|table<string, true>
-  local function go(list, approved)
+  ---@param opts { force: boolean|nil, approved: table<string, Media.Output.Approval>|nil }
+  local function go(list, opts)
     -- Closed first: the alternative is a list whose status column goes stale
     -- under the reader as the batch writes sidecars behind it, which is the
     -- exact failure this plugin has a column for.
     close_dashboard(winid)
-    run_batch(list, action, approved)
+    run_batch(list, action, opts)
   end
   if force then
-    go(entries, true)
+    go(entries, { force = true })
     return true
   end
 
@@ -517,21 +517,21 @@ local function start(entries, action, winid, force)
   local task = require("media.output").task(action.opts and action.opts.task)
   ---@type string[]
   local there = {}
-  ---@type table<string, true>
-  local approved = {}
+  ---@type table<string, string>  the file that is there, by path of the source
+  local targets = {}
   ---@type Media.Hub.Entry[]
   local rest = {}
   for _, entry in ipairs(entries) do
     local target = hub.written_path(entry.path, entry.kind, action.mode, task)
     if overwrite.exists(target) then
       there[#there + 1] = target
-      approved[entry.path] = true
+      targets[entry.path] = target
     else
       rest[#rest + 1] = entry
     end
   end
   if #there == 0 then
-    go(entries, false)
+    go(entries, {})
     return true
   end
   if overwrite.headless() then
@@ -541,9 +541,9 @@ local function start(entries, action, winid, force)
 
   overwrite.ask(there, { choice = #rest > 0 and "Only the others" or nil }, function(yes, others)
     if yes then
-      go(entries, approved)
+      go(entries, { approved = vim.tbl_map(overwrite.approve, targets) })
     elseif others then
-      go(rest, false)
+      go(rest, {})
     end
   end)
   return true

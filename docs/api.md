@@ -61,6 +61,10 @@ output.written_path(path, "srt")        -- "<path>.srt", or nil for a buffer
 output.written_path(path, "srt", "translate") -- "<path>.EN.srt", the file of a translation
 output.deliver(path, transcript, "srt") -- ok, err
 output.deliver(path, transcript, "srt", { force = true }) -- write over an existing file
+
+-- asked before the run: note the file at the yes, and there is no second question while it is as it was
+local approved = require("media.output.overwrite").approve(output.written_path(path, "srt"))
+output.deliver(path, transcript, "srt", { approved = approved })
 ```
 
 `transcript.task` is what the run was asked for. `"translate"` sends `deliver`
