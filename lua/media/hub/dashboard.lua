@@ -617,7 +617,7 @@ function M.navigate(entry, id, winid)
       stale and vim.log.levels.WARN or nil
     )
     close_dashboard(winid)
-    vim.cmd.edit(vim.fn.fnameescape(entry.translation_path))
+    require("lib.nvim.buffer.open_literal")(entry.translation_path)
     return
   end
 
