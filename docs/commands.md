@@ -356,9 +356,11 @@ regardless.
 `task=translate` writes English, whatever was spoken, and never into the file
 of the transcript: `<file>.transcript.EN.md`, `<file>.EN.srt`, `<file>.EN.vtt`.
 That is the name language.nvim gives its translated copies (`name.EN.md`). The
-dashboard's state of a row, "Open the existing text" and the badge in a tree
-are about the transcript in the spoken language; a translation alone does not
-count as one. A `.transcript.md` that an older media.nvim filled with a
+dashboard's state of a row and "Open the existing text" are about the
+transcript in the spoken language. With a translation alone the row says
+`~ transcript: translation only` (`! … translation only, stale` when the file
+changed since), the badge in a tree says `translation`, and the transcript
+still counts as missing: `<CR>` makes it. A `.transcript.md` that an older media.nvim filled with a
 translation stays where it is and is read as before.
 
 ### A file that is there already

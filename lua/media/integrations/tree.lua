@@ -6,7 +6,8 @@
 ---
 --- **The decorator `transcript`.** A badge next to a video or audio file whose
 --- sidecar `<file>.transcript.md` exists; another highlight when the file
---- changed after the sidecar was written. Its `get` is a table lookup. The table
+--- changed after the sidecar was written, and `translation` in a third one when
+--- only the translation is there. Its `get` is a table lookup. The table
 --- is filled by scans that run in the background (`media.hub.transcripts`), one
 --- per root a listening tree shows, and only while a tree listens:
 ---  - a root is scanned when a tree first shows it: the tree says which roots
@@ -28,7 +29,8 @@
 --- names it: a root behind a link is scanned through the link, as the tree
 --- shows it.
 ---
---- A transcript media.nvim itself wrote (`User MediaTranscriptWritten`) costs no
+--- A transcript media.nvim itself wrote (`User MediaTranscriptWritten`, for a translation
+--- `User MediaTranslationWritten`) costs no
 --- scan: that one file is looked at.
 ---
 --- The home folder and the top of a drive are not scanned (`too_wide`): they are
@@ -115,6 +117,10 @@ local last = nil
 ---@param status Media.Hub.Transcripts.Status
 ---@return table
 local function badge(status)
+  if status == "translated" then
+    -- another word and another colour: the transcript itself is still missing
+    return { text = "translation", hl = "DiagnosticInfo", status = status, count = 1 }
+  end
   return {
     text = badge_text,
     hl = status == "stale" and "DiagnosticWarn" or "DiagnosticOk",
@@ -385,7 +391,7 @@ local function start_listening()
   })
   vim.api.nvim_create_autocmd("User", {
     group = group,
-    pattern = "MediaTranscriptWritten",
+    pattern = { "MediaTranscriptWritten", "MediaTranslationWritten" },
     callback = function(args)
       local data = args.data
       if type(data) == "table" then M.refresh(data.path) end
@@ -719,7 +725,7 @@ function M.register(opts)
     slot = "badge",
     priority = 20,
     roll_up = false,
-    severity = { "stale", "ok" },
+    severity = { "stale", "translated", "ok" },
     get = function(path)
       return badges[path]
     end,

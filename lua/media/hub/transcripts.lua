@@ -30,7 +30,8 @@ local SUFFIX = ".transcript.md"
 ---How long one slice of a background scan may take, in milliseconds.
 M.SLICE_MS = 8
 
----@alias Media.Hub.Transcripts.Status "ok"|"stale"
+---`"translated"`: there is a translation and no transcript.
+---@alias Media.Hub.Transcripts.Status "ok"|"stale"|"translated"
 
 ---@class Media.Hub.Transcripts.Result
 ---@field root string
@@ -52,15 +53,29 @@ function M.source_name(name)
   return source
 end
 
+---The media file the name of a translation belongs to, or nil (`<file>.transcript.EN.md`).
+---@param name string
+---@return string|nil
+function M.translation_source(name)
+  local suffix = require("media.output.sidecar").path("", "translate")
+  if #name <= #suffix or name:sub(-#suffix) ~= suffix then return nil end
+  local source = name:sub(1, -#suffix - 1)
+  return require("media.formats").is_media(source) and source or nil
+end
+
 ---The state of the transcript of one media file, from the disk: nil without a sidecar, `"stale"` when
----the file changed after the sidecar was written (the rule of `media.hub.scan.status`).
+---the file changed after the sidecar was written (the rule of `media.hub.scan.status`), `"translated"`
+---when only the translation is there.
 ---@param path string
 ---@return Media.Hub.Transcripts.Status|nil
 function M.status(path)
   local side = uv.fs_stat(path .. SUFFIX)
-  if not side or side.type ~= "file" then return nil end
   local source = uv.fs_stat(path)
   if not source then return nil end
+  if not side or side.type ~= "file" then
+    local other = uv.fs_stat(require("media.output.sidecar").path(path, "translate"))
+    return other and other.type == "file" and "translated" or nil
+  end
   local written = side.mtime and side.mtime.sec or 0
   local changed = source.mtime and source.mtime.sec or 0
   return changed > written and "stale" or "ok"
@@ -108,7 +123,7 @@ local function run(root, pause)
         if not skip[name] then queue[#queue + 1] = dir .. "/" .. name end
       elseif kind == "file" or kind == "link" then
         files[name] = true
-        local source = M.source_name(name)
+        local source = M.source_name(name) or M.translation_source(name)
         if source then sources[#sources + 1] = source end
       end
     end

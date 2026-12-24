@@ -87,12 +87,14 @@ function M.deliver(path, transcript, mode, opts)
   opts = opts or {}
   if mode == "sidecar" then
     -- Whoever shows files learns that this one has a transcript now (the badge of
-    -- `media.integrations.tree`), without looking for it. A translation is not the transcript.
+    -- `media.integrations.tree`), without looking for it. A translation is not the transcript, and
+    -- has an event of its own.
     ---@param ok boolean|nil
     local function announce(ok)
-      if not ok or require("media.core.lang").target(transcript.task) then return end
+      if not ok then return end
+      local translated = require("media.core.lang").target(transcript.task) ~= nil
       pcall(vim.api.nvim_exec_autocmds, "User", {
-        pattern = "MediaTranscriptWritten",
+        pattern = translated and "MediaTranslationWritten" or "MediaTranscriptWritten",
         modeline = false,
         data = { path = path },
       })
