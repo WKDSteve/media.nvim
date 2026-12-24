@@ -91,6 +91,7 @@ question each page answers.
 - [Lua API](docs/api.md) — the surface another plugin consumes.
 - [Health check](docs/health.md) — what `:checkhealth media` reports, line by line.
 - [Contributing](docs/CONTRIBUTING.md)
+- [Glossary](docs/GLOSSARY.md) — the words this plugin uses, with references.
 - [Feedback](https://github.com/WKDSteve/media.nvim/issues)
 
 `:help media` is the same reference inside the editor.
