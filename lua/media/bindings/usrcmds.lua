@@ -46,8 +46,8 @@ end
 ---@internal
 --- Path completion that offers media files first.
 ---
---- Meaningfully different from the composer's built-in PATH type (a plain
---- `getcompletion`), which is why it is registered as its own type rather than
+--- Meaningfully different from the composer's built-in PATH type (names in
+--- alphabetical order), which is why it is registered as its own type rather than
 --- left to the built-in: in a directory of a hundred files, the four this
 --- plugin can do anything with should not be in alphabetical order among them.
 ---@param arg_lead string
@@ -61,8 +61,12 @@ local function complete_media_path(arg_lead)
     return {}
   end
 
+  -- Names are literal there; a lib.nvim without the function offers nothing.
+  local ok, complete_path = pcall(require, "lib.nvim.fs.complete_path")
+  if not ok then return {} end
+
   local media, rest = {}, {}
-  for _, path in ipairs(vim.fn.glob(arg_lead .. "*", false, true)) do
+  for _, path in ipairs(complete_path(arg_lead, "file")) do
     if formats.is_media(path) then
       media[#media + 1] = path
     else
