@@ -3,6 +3,9 @@
 Nothing here has to be set. `setup()` is optional, and every default is chosen
 to be useful on its own.
 
+`setup()` warns about a key it does not know (a typo such as `timout_ms`) and about a value of
+the wrong type; neither stops the start. `keymaps` is not checked for unknown keys.
+
 ```lua
 require("media").setup({
   bin = {
