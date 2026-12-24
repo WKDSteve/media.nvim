@@ -585,6 +585,19 @@ function M.pick(entries, action, tool, winid, opts)
   return true
 end
 
+---@internal
+--- Show `path` in the current window, as `:edit` does.
+---
+--- **Not with `:edit`**: it expands a `$NAME` in the file name, and on Windows `fnameescape` leaves
+--- the `$` alone (Neovim's `PATH_ESC_CHARS` there), so "$HOME.mp4" would open another file.
+---@param path string
+---@return nil
+local function open_file(path)
+  local bufnr = vim.fn.bufadd(path)
+  vim.bo[bufnr].buflisted = true
+  vim.api.nvim_set_current_buf(bufnr)
+end
+
 --- Perform one of the navigation actions on `entry`.
 ---
 --- Public because the context menu reaches the same three, and two copies of
@@ -602,7 +615,7 @@ function M.navigate(entry, id, winid)
 
   if id == "open_source" then
     close_dashboard(winid)
-    vim.cmd.edit(vim.fn.fnameescape(entry.path))
+    open_file(entry.path)
     return
   end
 
@@ -617,7 +630,7 @@ function M.navigate(entry, id, winid)
       stale and vim.log.levels.WARN or nil
     )
     close_dashboard(winid)
-    vim.cmd.edit(vim.fn.fnameescape(entry.translation_path))
+    open_file(entry.translation_path)
     return
   end
 
@@ -640,7 +653,7 @@ function M.navigate(entry, id, winid)
     say("this text is older than the file it describes", vim.log.levels.WARN)
   end
   close_dashboard(winid)
-  vim.cmd.edit(vim.fn.fnameescape(entry.sidecar))
+  open_file(entry.sidecar)
 end
 
 ---@internal
