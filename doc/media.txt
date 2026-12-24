@@ -168,8 +168,10 @@ before you press one.
                         A file that is there already is written over only
                         after a question, asked before the run. `:Media!
                         transcribe` does not ask; without a UI the command
-                        refuses. When the file came to be during the run and
-                        the answer is no, the new text is in a buffer.
+                        refuses. When the file came to be during the run, or
+                        was changed after your yes (also in a buffer that is
+                        not saved), it asks at the end; after a no the new
+                        text is in a buffer.
                         Needs one ready engine: `whisper-cli` plus a GGML
                         model, or `whisper-ctranslate2` / `whisper` plus a
                         downloaded model (or `allow_download`). Nothing is

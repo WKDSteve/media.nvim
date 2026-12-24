@@ -14,9 +14,16 @@ local uv = vim.uv or vim.loop
 
 local OVERWRITE, CANCEL = "Overwrite", "Cancel"
 
+--- A file as it was when the reader agreed to have it written over.
+---@class Media.Output.Approval
+---@field path string  # absolute; the yes was about this file and no other
+---@field text string|nil  # what it held; nil when it could not be read
+---@field stat string  # size and time, for a file that cannot be read
+
 --- What delivering a text accepts.
 ---@class Media.Output.DeliverOpts
 ---@field force boolean|nil  # write over an existing file without a question
+---@field approved Media.Output.Approval|nil  # the yes from before the run: no second question while the file is as it was
 ---@field on_done (fun(ok: boolean, err: string|nil, kept: integer|nil): nil)|nil  # the outcome, only when the call itself returned nil because it had to ask; `kept` is the buffer that holds a text that was not written
 
 ---@param path string|nil
@@ -30,6 +37,64 @@ end
 ---@return boolean
 function M.headless()
   return #vim.api.nvim_list_uis() == 0
+end
+
+---@param path string
+---@return string
+local function absolute(path)
+  return vim.fs.normalize(vim.fn.fnamemodify(path, ":p"))
+end
+
+--- Note what `path` holds now, at the moment of a yes. The run that follows takes minutes, in which
+--- the reader may well go on correcting the file.
+---@param path string
+---@return Media.Output.Approval
+function M.approve(path)
+  path = absolute(path)
+  local fd = io.open(path, "rb")
+  local text = fd and fd:read("*a") or nil
+  if fd then fd:close() end
+  local stat = uv.fs_stat(path)
+  return {
+    path = path,
+    text = text,
+    stat = stat and ("%d %d.%d"):format(stat.size, stat.mtime.sec, stat.mtime.nsec) or "",
+  }
+end
+
+---@internal
+--- Whether an open buffer of `path` holds changes that are not in the file.
+---@param path string
+---@return boolean
+local function unsaved(path)
+  local real = uv.fs_realpath(path)
+  for _, bufnr in ipairs(vim.api.nvim_list_bufs()) do
+    if
+      vim.api.nvim_buf_is_loaded(bufnr)
+      and vim.bo[bufnr].modified
+      and vim.bo[bufnr].buftype == ""
+    then
+      local name = vim.api.nvim_buf_get_name(bufnr)
+      if name ~= "" and (absolute(name) == path or (real and uv.fs_realpath(name) == real)) then
+        return true
+      end
+    end
+  end
+  return false
+end
+
+---@internal
+--- Whether the yes still holds: the same file, with the text it had, and nothing unsaved in a buffer
+--- of it. The text decides and not the time, so a file that was only touched is no second question.
+---@param approved Media.Output.Approval|nil
+---@param path string
+---@return boolean
+local function still_approved(approved, path)
+  path = absolute(path)
+  if not approved or approved.path ~= path or unsaved(path) then return false end
+  local now = M.approve(path)
+  if approved.text and now.text then return approved.text == now.text end
+  return approved.stat == now.stat
 end
 
 ---@internal
@@ -109,7 +174,7 @@ end
 ---@return integer|nil kept  # the buffer that holds the text when it was refused
 function M.write(path, content, opts)
   opts = opts or {}
-  if opts.force or not M.exists(path) then
+  if opts.force or not M.exists(path) or still_approved(opts.approved, path) then
     return require("media.util.write").write(path, content)
   end
 
@@ -119,8 +184,14 @@ function M.write(path, content, opts)
   end
 
   -- the answer may come after a `:cd`
-  path = vim.fn.fnamemodify(path, ":p")
-  M.ask({ path }, { note = "Cancel keeps the new text in a buffer." }, function(overwrite)
+  path = absolute(path)
+  local note = "Cancel keeps the new text in a buffer."
+  if unsaved(path) then
+    note = "It is open with unsaved changes. " .. note
+  elseif opts.approved and opts.approved.path == path then
+    note = "It was changed since you agreed. " .. note
+  end
+  M.ask({ path }, { note = note }, function(overwrite)
     local ok, err, kept
     if overwrite then
       ok, err = require("media.util.write").write(path, content)

@@ -229,7 +229,7 @@ end
 
 ---@internal
 --- Ask about a file the run would write over -- before the run, which is minutes. True when it was
---- asked (or refused): a yes starts the action again with `force`.
+--- asked (or refused): a yes starts the action again with `approved`.
 ---@param action "text"|"transcribe"
 ---@param path string
 ---@param opts table|nil
@@ -237,21 +237,21 @@ end
 ---@return boolean
 local function asked_first(action, path, opts, target)
   local overwrite = require("media.output.overwrite")
-  if (opts and opts.force) or not overwrite.exists(target) then return false end
+  if (opts and (opts.force or opts.approved)) or not overwrite.exists(target) then return false end
   ---@cast target string
   if overwrite.headless() then
     say(overwrite.refusal({ target }), vim.log.levels.WARN)
     return true
   end
   -- the answer may come after a `:cd`, or after the configuration changed
-  local full = vim.fn.fnamemodify(path, ":p")
+  local full, full_target = vim.fn.fnamemodify(path, ":p"), vim.fn.fnamemodify(target, ":p")
   local again = vim.tbl_extend("force", opts or {}, {
-    force = true,
     output = (opts and opts.output) or require("media.config").get().transcribe.output,
     task = require("media.output").task(opts and opts.task),
   })
   overwrite.ask({ target }, nil, function(yes)
     if yes then
+      again.approved = overwrite.approve(full_target)
       M.run(action, full, again)
     else
       say(target .. " is unchanged")
@@ -409,8 +409,12 @@ function M.run(action, path, opts)
             say(done)
           end
         end
-        local ok, derr, kept =
-          hub.deliver(path, result, mode, { force = opts and opts.force, on_done = delivered })
+        local ok, derr, kept = hub.deliver(
+          path,
+          result,
+          mode,
+          { force = opts and opts.force, approved = opts and opts.approved, on_done = delivered }
+        )
         if ok ~= nil then return delivered(ok, derr, kept) end
         -- the run is over, only the question is open
         if progress then progress.finish("done, the file is there already") end
@@ -516,7 +520,7 @@ function M.run(action, path, opts)
           path,
           transcript,
           mode,
-          { force = opts and opts.force, on_done = delivered }
+          { force = opts and opts.force, approved = opts and opts.approved, on_done = delivered }
         )
         if ok ~= nil then return delivered(ok, derr, kept) end
         -- the run is over, only the question is open

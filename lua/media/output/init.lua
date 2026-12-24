@@ -99,6 +99,7 @@ function M.deliver(path, transcript, mode, opts)
     end
     local ok, err, kept = require("media.output.sidecar").write(path, transcript, {
       force = opts.force,
+      approved = opts.approved,
       on_done = function(ok, err, kept)
         announce(ok)
         if opts.on_done then

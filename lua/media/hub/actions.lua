@@ -208,10 +208,10 @@ end
 ---@param action Media.Hub.Action
 ---@param on_step fun(index: integer, total: integer, entry: Media.Hub.Entry): nil
 ---@param on_done fun(done: integer, failures: { name: string, err: string }[], cancelled: boolean): nil
----@param opts { force: boolean|table<string, true>|nil }|nil  # write over an existing text without a question: all, or by path of the source
+---@param opts { force: boolean|nil, approved: table<string, Media.Output.Approval>|nil }|nil  # `force`: write over existing texts without a question; `approved`: the yes from before the batch, by path of the source
 ---@return { cancel: fun(): nil }
 function M.run_batch(entries, action, on_step, on_done, opts)
-  local force = opts and opts.force or false
+  opts = opts or {}
   local total = #entries
   local index = 0
   local done = 0
@@ -251,10 +251,11 @@ function M.run_batch(entries, action, on_step, on_done, opts)
       end
 
       if not result then return settle(false, err or "failed") end
-      -- nil: the file came to be since the batch started, and the reader is
-      -- being asked. The next file waits for the answer.
+      -- nil: the file came to be or was changed since the batch started, and
+      -- the reader is being asked. The next file waits for the answer.
       local ok, derr = hub.deliver(entry.path, result, action.mode, {
-        force = force == true or (type(force) == "table" and force[entry.path] == true),
+        force = opts.force,
+        approved = opts.approved and opts.approved[entry.path],
         on_done = settle,
       })
       if ok ~= nil then settle(ok, derr) end
