@@ -139,6 +139,8 @@ function M.check()
     "rendered stills are shown in the terminal instead of an external viewer"
   )
 
+  check_optional("pdfport", "`:Media text` reads the text of a PDF through it, and only through it")
+
   h_start("media.nvim: mpv")
   local mpv = require("media.core.audio").find_mpv()
   if mpv then
