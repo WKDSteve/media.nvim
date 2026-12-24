@@ -10,7 +10,7 @@ return function(H)
   local resolver = require("media.core.resolver")
   local real = { normalize = normalize.normalize, resolve = resolver.resolve }
 
-  local dir = vim.fn.tempname()
+  local dir = vim.fs.normalize(vim.fn.tempname())
   vim.fn.mkdir(dir .. "/cache", "p")
   config.setup({ cache = { dir = dir .. "/cache" } })
 

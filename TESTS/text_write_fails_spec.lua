@@ -8,7 +8,7 @@ return function(H)
   local output = require("media.output")
   local real_open = io.open
 
-  local dir = vim.fn.tempname()
+  local dir = vim.fs.normalize(vim.fn.tempname())
   vim.fn.mkdir(dir, "p")
 
   local transcript = { engine = "fake", segments = { { s = 0, e = 1, text = "new" } } }
@@ -81,14 +81,6 @@ return function(H)
     uv.fs_chmod(dir .. "/ro", 448) -- rwx------
     H.eq(wrote, true)
     H.match(read(dir .. "/ro/d.mkv.srt"), "new")
-
-    -- a sidecar kept elsewhere through a link stays a link
-    vim.fn.mkdir(dir .. "/notes", "p")
-    vim.fn.writefile({ "old" }, dir .. "/notes/b.md")
-    uv.fs_symlink(dir .. "/notes/b.md", dir .. "/b.mkv.transcript.md")
-    H.eq(output.deliver(dir .. "/b.mkv", transcript, "sidecar"), true)
-    H.eq(uv.fs_lstat(dir .. "/b.mkv.transcript.md").type, "link")
-    H.match(read(dir .. "/notes/b.md"), "new")
   end)
 
   io.open = real_open

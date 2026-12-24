@@ -18,7 +18,7 @@ return function(H)
     system = vim.system,
   }
 
-  local dir = vim.fn.tempname()
+  local dir = vim.fs.normalize(vim.fn.tempname())
   vim.fn.mkdir(dir, "p")
   local said = {}
 

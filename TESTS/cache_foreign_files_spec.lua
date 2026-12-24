@@ -7,7 +7,7 @@ return function(H)
   local cache = require("media.core.cache")
   local config = require("media.config")
 
-  local dir = vim.fn.tempname()
+  local dir = vim.fs.normalize(vim.fn.tempname())
   vim.fn.mkdir(dir, "p")
   config.setup({ cache = { dir = dir } })
 
