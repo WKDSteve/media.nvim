@@ -200,7 +200,8 @@ function M.rows(entries, details, marked)
   local cells = {}
   for i, entry in ipairs(entries) do
     local detail = details[entry.path] or ""
-    local name = M.shorten(entry.name)
+    -- a line break in a file name would be two lines of the buffer, which it refuses
+    local name = M.shorten((entry.name:gsub("[\r\n]", "?")))
     cells[i] = { kind = entry.kind, name = name, detail = detail }
     kind_w = math.max(kind_w, vim.fn.strdisplaywidth(entry.kind))
     name_w = math.max(name_w, vim.fn.strdisplaywidth(name))
