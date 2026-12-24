@@ -18,6 +18,7 @@ local uv = vim.uv or vim.loop
 -- Resolved at load, on the main loop: it is called from `vim.system`'s
 -- `on_exit`, a fast event context, where a first `require` can fail.
 local exit_message = require("media.core.proc").exit_message
+local failed = require("media.core.proc").failed
 
 local M = {}
 
@@ -198,12 +199,12 @@ function M.run(spec, callback)
     function(result)
       proc = nil
       local fd = io.open(json_path, "r")
-      if result.code ~= 0 or not fd then
+      if failed(result) or not fd then
         if fd then fd:close() end
         remove_dir(out_dir)
         local reason = spec.failure_reason(result.stdout, result.stderr)
         if not reason then
-          reason = result.code ~= 0 and exit_message(spec.label, result.code)
+          reason = failed(result) and exit_message(spec.label, result.code, result.signal)
             or ("%s wrote no JSON: %s"):format(spec.label, json_path)
         end
         finish(nil, reason)

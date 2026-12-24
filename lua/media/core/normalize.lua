@@ -13,6 +13,7 @@
 -- Resolved at load, on the main loop: it is called from `vim.system`'s
 -- `on_exit`, a fast event context, where a first `require` can fail.
 local exit_message = require("media.core.proc").exit_message
+local failed = require("media.core.proc").failed
 
 local M = {}
 
@@ -110,9 +111,9 @@ function M.normalize(path, callback)
         { text = true, timeout = cfg.transcribe.normalize_timeout_ms },
         function(result)
           proc = nil
-          if result.code ~= 0 then
+          if failed(result) then
             local stderr = (result.stderr or ""):gsub("%s+$", "")
-            done(stderr ~= "" and stderr or exit_message("ffmpeg", result.code))
+            done(stderr ~= "" and stderr or exit_message("ffmpeg", result.code, result.signal))
             return
           end
           done(nil)
