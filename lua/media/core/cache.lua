@@ -51,6 +51,9 @@ local TOUCH_AFTER = 86400
 
 local uv = vim.uv or vim.loop
 
+-- Resolved at load, on the main loop, like the `core.proc` helpers of the renderers.
+local answer = require("media.util.waiters").answer
+
 ---@return string
 function M.dir()
   local cfg = require("media.config").get()
@@ -228,9 +231,7 @@ local function settle(out, tmp, err)
 
   local waiters = entry and entry.waiters or {}
   vim.schedule(function()
-    for _, cb in ipairs(waiters) do
-      cb(png, message)
-    end
+    answer(waiters, png, message)
   end)
 
   pump()
