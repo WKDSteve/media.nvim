@@ -364,6 +364,20 @@ end
 ---@type table<string, true>
 local CACHED_EXTENSIONS = { png = true, wav = true, json = true }
 
+---@param name string
+---@return boolean tmp
+---@return boolean ours
+local function classify(name)
+  -- Every file this cache writes is named after a sha256 key (`M.key`), a frame run adds `-NNN`: a name
+  -- that does not start with 64 hex digits is somebody else's file (a custom `cache.dir` may hold the
+  -- user's own png or json), and neither the automatic trim nor `M.clear` may touch it.
+  local hex = name:match("^(%x+)")
+  if not hex or #hex < 64 then return false, false end
+  local tmp = name:match("%.tmp%-%d+") ~= nil
+  local ext = name:match("%.([^.]+)$")
+  return tmp, tmp or (ext ~= nil and CACHED_EXTENSIONS[ext] == true)
+end
+
 --- Delete every rendered still, converted audio track and cached transcript.
 ---
 --- Also sweeps a `tmp_for` leftover: normally `settle` removes its own, but a
@@ -378,9 +392,8 @@ function M.clear()
   while true do
     local name, kind = uv.fs_scandir_next(handle)
     if not name then break end
-    local ext = name:match("%.([^.]+)$")
-    local orphaned_tmp = name:match("%.tmp%-%d+") ~= nil
-    if kind == "file" and ((ext and CACHED_EXTENSIONS[ext]) or orphaned_tmp) then
+    local _, ours = classify(name)
+    if kind == "file" and ours then
       if uv.fs_unlink(dir .. "/" .. name) then removed = removed + 1 end
     end
   end
@@ -470,20 +483,6 @@ function M.plan_prune(files, now, limits, busy)
     end
   end
   return doomed
-end
-
----@param name string
----@return boolean tmp
----@return boolean ours
-local function classify(name)
-  -- Every file this cache writes is named after a sha256 key (`M.key`), a frame run adds `-NNN`: a name
-  -- that does not start with 64 hex digits is somebody else's file (a custom `cache.dir` may hold the
-  -- user's own png or json), and the automatic trim must never touch it.
-  local hex = name:match("^(%x+)")
-  if not hex or #hex < 64 then return false, false end
-  local tmp = name:match("%.tmp%-%d+") ~= nil
-  local ext = name:match("%.([^.]+)$")
-  return tmp, tmp or (ext ~= nil and CACHED_EXTENSIONS[ext] == true)
 end
 
 ---List the files of the cache directory this cache owns, without blocking the loop.
