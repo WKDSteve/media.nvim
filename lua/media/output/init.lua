@@ -61,21 +61,6 @@ function M.written_path(path, mode)
   return nil
 end
 
----@internal
----@param path string
----@param content string
----@return boolean ok
----@return string|nil err
-local function write(path, content)
-  local fd, err = io.open(path, "w")
-  if not fd then return false, err or ("could not open " .. path) end
-  local wok, werr = fd:write(content)
-  local cok, cerr = fd:close()
-  if not wok then return false, werr or ("could not write " .. path) end
-  if not cok then return false, cerr or ("could not close " .. path) end
-  return true, nil
-end
-
 ---@param path string
 ---@param transcript Media.Transcript
 ---@param mode Media.Output.Mode|nil
@@ -99,7 +84,7 @@ function M.deliver(path, transcript, mode)
   local subtitle = mode and SUBTITLES[mode] or nil
   if subtitle then
     local writer = require(subtitle)
-    return write(writer.path(path), writer.serialize(transcript))
+    return require("media.util.write").write(writer.path(path), writer.serialize(transcript))
   end
 
   if not M.is_mode(mode) then
