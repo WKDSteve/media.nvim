@@ -166,6 +166,18 @@ return function(H)
       "child_env puts the environment in front of the child's PATH: " .. tostring(env.PATH)
     )
     H.ok(env.PATH:find(expected, 1, true), "including " .. expected)
+
+    -- A PATH of more than 4095 bytes (long ones are common on Windows) reaches the child whole.
+    local saved_path = vim.env.PATH
+    local last = "/__media_last_entry__/bin"
+    vim.env.PATH = string.rep("/__media_filler__/bin" .. (windows and ";" or ":"), 300) .. last
+    local ok_long, long = pcall(cli.child_env, false, in_env)
+    vim.env.PATH = saved_path
+    H.ok(ok_long, tostring(long))
+    H.ok(
+      vim.endswith(long.PATH, last),
+      "the last entry of a long PATH is kept: " .. #long.PATH .. " bytes"
+    )
     vim.fn.delete(prefix, "rf")
   end
 

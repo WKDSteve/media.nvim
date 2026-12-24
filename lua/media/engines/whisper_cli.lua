@@ -78,7 +78,8 @@ function M.child_env(with_ffmpeg, bin)
 
   if #front > 0 then
     local sep = windows and ";" or ":"
-    env.PATH = table.concat(front, sep) .. sep .. (os.getenv("PATH") or "")
+    -- Not `os.getenv`: on Windows it cuts a value off after 4095 bytes, silently, and the child would lose the rest.
+    env.PATH = table.concat(front, sep) .. sep .. (uv.os_getenv("PATH") or "")
   end
   return env
 end
