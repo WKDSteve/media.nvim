@@ -19,6 +19,7 @@ local OVERWRITE, CANCEL = "Overwrite", "Cancel"
 ---@field path string  # absolute; the yes was about this file and no other
 ---@field text string|nil  # what it held; nil when it could not be read
 ---@field stat string  # size and time, for a file that cannot be read
+---@field unsaved string  # the unsaved changes there were, which the question named
 
 --- What delivering a text accepts.
 ---@class Media.Output.DeliverOpts
@@ -46,6 +47,30 @@ local function absolute(path)
   return vim.fs.normalize(vim.fn.fnamemodify(path, ":p"), { expand_env = false })
 end
 
+---@internal
+--- The open buffers of `path` with changes that are not in the file, each with its change counter:
+--- the same string as long as nobody goes on typing there. Empty without one.
+---@param path string
+---@return string
+local function unsaved(path)
+  path = absolute(path)
+  local real = uv.fs_realpath(path)
+  local found = {}
+  for _, bufnr in ipairs(vim.api.nvim_list_bufs()) do
+    if
+      vim.api.nvim_buf_is_loaded(bufnr)
+      and vim.bo[bufnr].modified
+      and vim.bo[bufnr].buftype == ""
+    then
+      local name = vim.api.nvim_buf_get_name(bufnr)
+      if name ~= "" and (absolute(name) == path or (real and uv.fs_realpath(name) == real)) then
+        found[#found + 1] = ("%d:%d"):format(bufnr, vim.api.nvim_buf_get_changedtick(bufnr))
+      end
+    end
+  end
+  return table.concat(found, " ")
+end
+
 --- Note what `path` holds now, at the moment of a yes. The run that follows takes minutes, in which
 --- the reader may well go on correcting the file.
 ---@param path string
@@ -59,41 +84,23 @@ function M.approve(path)
   return {
     path = path,
     text = text,
+    unsaved = unsaved(path),
     stat = stat and ("%d %d.%d"):format(stat.size, stat.mtime.sec, stat.mtime.nsec) or "",
   }
 end
 
 ---@internal
---- Whether an open buffer of `path` holds changes that are not in the file.
----@param path string
----@return boolean
-local function unsaved(path)
-  local real = uv.fs_realpath(path)
-  for _, bufnr in ipairs(vim.api.nvim_list_bufs()) do
-    if
-      vim.api.nvim_buf_is_loaded(bufnr)
-      and vim.bo[bufnr].modified
-      and vim.bo[bufnr].buftype == ""
-    then
-      local name = vim.api.nvim_buf_get_name(bufnr)
-      if name ~= "" and (absolute(name) == path or (real and uv.fs_realpath(name) == real)) then
-        return true
-      end
-    end
-  end
-  return false
-end
-
----@internal
---- Whether the yes still holds: the same file, with the text it had, and nothing unsaved in a buffer
---- of it. The text decides and not the time, so a file that was only touched is no second question.
+--- Whether the yes still holds: the same file, with the text it had, and no unsaved changes in a
+--- buffer of it but those from before the yes. The text decides and not the time, so a file that was
+--- only touched is no second question.
 ---@param approved Media.Output.Approval|nil
 ---@param path string
 ---@return boolean
 local function still_approved(approved, path)
   path = absolute(path)
-  if not approved or approved.path ~= path or unsaved(path) then return false end
+  if not approved or approved.path ~= path then return false end
   local now = M.approve(path)
+  if now.unsaved ~= "" and now.unsaved ~= approved.unsaved then return false end
   if approved.text and now.text then return approved.text == now.text end
   return approved.stat == now.stat
 end
@@ -127,6 +134,14 @@ function M.ask(paths, extra, on_answer)
     names(paths),
     #paths == 1 and "is already there. Overwrite it?" or "are already there. Overwrite them?"
   )
+  local open = vim.tbl_filter(function(path)
+    return unsaved(path) ~= ""
+  end, paths)
+  if #paths == 1 and #open == 1 then
+    question = question .. "\nIt is open with unsaved changes."
+  elseif #open > 0 then
+    question = question .. "\nOpen with unsaved changes:\n" .. names(open)
+  end
   if extra.note then question = question .. "\n" .. extra.note end
   local choices = extra.choice and { OVERWRITE, extra.choice, CANCEL } or { OVERWRITE, CANCEL }
 
@@ -187,9 +202,7 @@ function M.write(path, content, opts)
   -- the answer may come after a `:cd`
   path = absolute(path)
   local note = "Cancel keeps the new text in a buffer."
-  if unsaved(path) then
-    note = "It is open with unsaved changes. " .. note
-  elseif opts.approved and opts.approved.path == path then
+  if opts.approved and opts.approved.path == path then
     note = "It was changed since you agreed. " .. note
   end
   M.ask({ path }, { note = note }, function(overwrite)
