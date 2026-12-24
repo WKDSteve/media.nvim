@@ -36,8 +36,11 @@ function M.write(path, content)
   if old then
     -- Renaming over a write-protected file would work, and must not.
     if not uv.fs_access(target, "W") then return false, target .. ": permission denied" end
-    -- No file can be made beside it: the direct way is the only one.
-    if not uv.fs_access(vim.fs.dirname(target), "W") then return put(target, content) end
+    -- No file can be made beside it: the direct way is the only one. So it is for a file with a second name
+    -- (a hard link), which a rename would leave with the old text.
+    if not uv.fs_access(vim.fs.dirname(target), "W") or (old.nlink or 1) > 1 then
+      return put(target, content)
+    end
   end
 
   -- A name of its own rather than `target` with a suffix, which could get longer than a name may be.
@@ -48,12 +51,12 @@ function M.write(path, content)
     return false, err
   end
   if old then uv.fs_chmod(tmp, old.mode % 4096) end
-  local moved, why = uv.fs_rename(tmp, target)
-  if not moved then
-    uv.fs_unlink(tmp)
-    return false, why
-  end
-  return true, nil
+  if uv.fs_rename(tmp, target) then return true, nil end
+  -- Windows refuses to replace a file some program has open, which can still be written. The disk just took
+  -- the whole text, so the direct way is a small risk here.
+  ok, err = put(target, content)
+  uv.fs_unlink(tmp)
+  return ok, err
 end
 
 return M
