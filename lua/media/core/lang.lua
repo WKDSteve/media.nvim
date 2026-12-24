@@ -270,6 +270,22 @@ function M.target(task)
   return task == "translate" and "EN" or nil
 end
 
+--- Whether `text` is a language as a translated copy carries it in its name: a code of the list
+--- above in any case (`DE`, `de`), or one with a region or script (`EN-GB`, `ZH-HANS`, `es-419`).
+--- Names (`german`) are none, and neither is what only looks like a tag (`v2`, `de-v2`, `draft`).
+---@param text string
+---@return boolean
+function M.is_tag(text)
+  local s = text:lower()
+  local base, tag = s:match("^(%a+)[-_](%w+)$")
+  if base and not (tag:match("^%a%a$") or tag:match("^%a%a%a%a$") or tag:match("^%d%d%d$")) then
+    return false
+  end
+  s = base or s
+  -- Norwegian Bokmål: no code of Whisper's, but the one DeepL has for Norwegian
+  return CODES[s] ~= nil or s == "nb"
+end
+
 --- Every code Whisper knows, sorted — for completion and `:checkhealth`.
 ---@return string[]
 function M.codes()

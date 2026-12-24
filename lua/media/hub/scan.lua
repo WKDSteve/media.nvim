@@ -147,6 +147,7 @@ end
 ---@param max_entries integer
 ---@return string[] paths
 ---@return string[] unreadable  # directories `fs_scandir` could not open -- permission, a dropped mount, a junction `isdirectory` accepts but this refuses. Distinct from a directory that opened and was simply empty (ERR-11).
+---@return table<string, string> translations  # by path of the media file: the translation next to it
 function M.walk(root, exclude, max_entries)
   local exclude_set = vim.deepcopy(ALWAYS_EXCLUDE)
   for _, name in ipairs(exclude or {}) do
@@ -154,6 +155,8 @@ function M.walk(root, exclude, max_entries)
   end
 
   local kinds = require("media.hub.kinds")
+  local sidecars = require("media.output.sidecar")
+  local translations = {}
   local found = {}
   local unreadable = {}
   local visited = 0
@@ -171,7 +174,7 @@ function M.walk(root, exclude, max_entries)
         visited = visited + 1
         if visited > max_entries then
           table.sort(found)
-          return found, unreadable
+          return found, unreadable, translations
         end
         local full = dir .. "/" .. name
 
@@ -201,14 +204,21 @@ function M.walk(root, exclude, max_entries)
           -- A sidecar is this hub's own output. Listed, it would be offered
           -- for extraction on the next scan — a `.transcript.md` is, after
           -- all, a perfectly ordinary markdown file.
-          if not kinds.is_sidecar(name) then found[#found + 1] = full end
+          if not kinds.is_sidecar(name) then
+            found[#found + 1] = full
+          else
+            local source = sidecars.translation_source(full)
+            if source then
+              translations[source] = sidecars.first_translation(source, translations[source], full)
+            end
+          end
         end
       end
     end
   end
 
   table.sort(found)
-  return found, unreadable
+  return found, unreadable, translations
 end
 
 --- The state of `path`'s text: is the sidecar there, and is it still true?
@@ -245,19 +255,16 @@ function M.status(path, kind)
   return "ok", sidecar, age
 end
 
---- The state of the translation next to `path`: nil without one, `"stale"` when the file changed
---- after it was written.
+--- The state of `file`, a translation next to `path`: `"stale"` when `path` changed after it was
+--- written, nil when it is gone.
 ---@param path string
----@param kind Media.Hub.Kind
+---@param file string
 ---@return "ok"|"stale"|nil
----@return string|nil file  # the translation
-function M.translation(path, kind)
-  if kind ~= "audio" and kind ~= "video" then return nil, nil end
-  local file = require("media.output.sidecar").path(path, "translate")
+function M.translation(path, file)
   local side = uv.fs_stat(file)
-  if not side or side.type ~= "file" then return nil, nil end
+  if not side then return nil end
   local source = uv.fs_stat(path)
-  return source and source.mtime.sec > side.mtime.sec and "stale" or "ok", file
+  return source and source.mtime.sec > side.mtime.sec and "stale" or "ok"
 end
 
 --- Everything under `scope`, as dashboard rows.
@@ -278,14 +285,15 @@ function M.scan(scope, arg)
   local cfg = require("media.config").get().hub
   local kinds = require("media.hub.kinds")
 
-  local walked, unreadable = M.walk(root, cfg.exclude, cfg.max_entries)
+  local walked, unreadable, translations = M.walk(root, cfg.exclude, cfg.max_entries)
 
   local entries = {}
   for _, path in ipairs(walked) do
     local kind = kinds.of(path)
     if kind ~= "other" then
       local status, sidecar, age = M.status(path, kind)
-      local translation, translation_path = M.translation(path, kind)
+      local file = translations[path]
+      local translation = file and M.translation(path, file) or nil
       entries[#entries + 1] = {
         path = path,
         name = M.relative(path, root),
@@ -294,7 +302,7 @@ function M.scan(scope, arg)
         sidecar = sidecar,
         age = age,
         translation = translation,
-        translation_path = translation_path,
+        translation_path = translation and file or nil,
       }
     end
   end

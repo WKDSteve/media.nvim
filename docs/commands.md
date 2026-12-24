@@ -355,7 +355,11 @@ regardless.
 
 `task=translate` writes English, whatever was spoken, and never into the file
 of the transcript: `<file>.transcript.EN.md`, `<file>.EN.srt`, `<file>.EN.vtt`.
-That is the name language.nvim gives its translated copies (`name.EN.md`). The
+That is the name language.nvim gives its translated copies (`name.EN.md`), and
+a copy of the transcript it made in another language (`<file>.transcript.DE.md`,
+`….transcript.PT-BR.md`) counts as a translation too: any language code, no other
+word, so `talk.mp4.transcript.v2.md` is none. Of several the English one is
+opened, then the first by name. The
 dashboard's state of a row is about the transcript in the spoken language. With
 a translation alone "Open the existing text" (`o`) opens that and says so, the row says
 `~ transcript: translation only` (`! … translation only, stale` when the file

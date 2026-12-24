@@ -208,7 +208,7 @@ A tree that hands no `ctx` stands for the working directory.
 Which media files below a folder have a transcript is
 `require("media.hub.transcripts")`: `scan(root, on_done)` in the background
 (the returned function cancels it), `scan_sync(root)` in one go, and
-`status(path)` for one file (`"ok"`, `"stale"`, `"translated"` when only the
+`status(path)` for one file (`"ok"`, `"stale"`, `"translated"` when only a
 translation is there, or `nil`). A scan answers
 `{ root, transcripts = { [path] = "ok" | "stale" | "translated" }, partial, entries }`.
 
