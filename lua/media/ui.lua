@@ -79,7 +79,8 @@ end
 ---@param probe Media.Probe
 ---@return string[]
 function M.describe(probe)
-  local lines = { vim.fn.fnamemodify(probe.path, ":t"), "" }
+  -- a line break in a file name would be two lines of the buffer, which it refuses
+  local lines = { (vim.fn.fnamemodify(probe.path, ":t"):gsub("[\r\n]", "?")), "" }
 
   ---@param label string
   ---@param value string|number|nil
