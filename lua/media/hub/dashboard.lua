@@ -602,7 +602,7 @@ function M.navigate(entry, id, winid)
 
   if id == "open_source" then
     close_dashboard(winid)
-    vim.cmd.edit(vim.fn.fnameescape(entry.path))
+    require("lib.nvim.buffer.open_literal")(entry.path)
     return
   end
 
@@ -627,7 +627,7 @@ function M.navigate(entry, id, winid)
     say("this text is older than the file it describes", vim.log.levels.WARN)
   end
   close_dashboard(winid)
-  vim.cmd.edit(vim.fn.fnameescape(entry.sidecar))
+  require("lib.nvim.buffer.open_literal")(entry.sidecar)
 end
 
 ---@internal
