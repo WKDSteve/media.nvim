@@ -88,4 +88,9 @@ return {
     surface = { "command:Media cache clear" },
     docs = "docs/commands.md",
   },
+  {
+    id = "media.resume",
+    title = "ffmpeg installed while the editor is suspended is found after it comes back",
+    docs = "docs/BINDINGS.md",
+  },
 }
