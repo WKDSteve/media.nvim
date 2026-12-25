@@ -1,7 +1,7 @@
 ---@module 'media.engines.whisper_cpp'
 ---@brief Local transcription via whisper.cpp's `whisper-cli`.
 ---@description
---- The default engine (ROADMAP.md's open decision on the point): no Python
+--- The first engine `engine = "auto"` tries: no Python
 --- toolchain, the best-supported story on Windows, GGML models. Shells out to
 --- `whisper-cli -m <model> -f <wav> -oj -of <prefix>`, which writes
 --- `<prefix>.json` — read back from disk, not parsed off stdout, because
@@ -166,7 +166,7 @@ function M.args(spec)
   argv[#argv + 1] = spec.lang or "auto"
   if spec.translate then
     -- whisper.cpp's own translate flag: source language in, English out.
-    -- Every other target language is `language.nvim`'s job (ROADMAP.md).
+    -- Every other target language is `language.nvim`'s job.
     argv[#argv + 1] = "-tr"
   end
   return argv

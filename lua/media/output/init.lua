@@ -7,7 +7,7 @@
 --- network call translating it, rather than this plugin guessing whether the
 --- transcript is already good enough to write straight to disk. `"sidecar"`
 --- writes the `.transcript.md` this ecosystem's OCR established. `"srt"` and
---- `"vtt"` write subtitles — phase 1 of ROADMAP.md's "Transcription", and what
+--- `"vtt"` write subtitles, which is what
 --- mandatory per-segment timestamps existed for all along.
 ---
 --- **An unknown mode is an error, not a buffer.** This module used to treat
@@ -36,7 +36,7 @@ M.MODES = { "buffer", "sidecar", "srt", "vtt" }
 --- configured default", which always is one.
 ---
 --- Meant to be called *before* a run starts, not after: transcription is
---- minutes (ROADMAP.md, "Risks and known traps"), and finding the typo in
+--- minutes, and finding the typo in
 --- `out=` once the engine has finished wastes the entire wait.
 ---@param mode string|nil
 ---@return boolean

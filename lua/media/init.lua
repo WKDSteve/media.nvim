@@ -195,10 +195,9 @@ end
 --- for a transcript in the background without a float appearing over it.
 --- `:Media transcribe` is what turns it into a `lib.nvim.progress` handle.
 ---
---- One engine (`whisper_cpp`) and no fallback chain configured by default.
---- See ROADMAP.md's "Transcription" section for what is still open, and
---- `media.engines.whisper_cpp`'s module header for what has and has not been
---- verified against a real run.
+--- Three engines (`whisper_cpp`, `faster_whisper`, `openai_whisper`); by default
+--- the first one that is ready runs (`transcribe.engine = "auto"`). The header of
+--- each engine's module says what has been verified against a real run.
 ---@param path string
 ---@param opts Media.TranscribeOpts|nil
 ---@param callback fun(transcript: Media.Transcript|nil, err: string|nil): nil

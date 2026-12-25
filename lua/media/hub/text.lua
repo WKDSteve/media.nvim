@@ -1,7 +1,7 @@
 ---@module 'media.hub.text'
 ---@brief `:Media text` — one verb, four kinds, whatever tool each one needs.
 ---@description
---- The point of the whole hub (ROADMAP.md, "The hub"): an image goes to
+--- The point of the whole hub: an image goes to
 --- `images.ocr.run`, a PDF to `pdfport.extract`, audio and video to this
 --- plugin's own dispatcher, and anything else says so rather than guessing.
 --- One thing to remember, four tools behind it.

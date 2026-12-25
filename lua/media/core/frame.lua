@@ -237,7 +237,7 @@ end
 --- **The offer, not the decision.** A consumer stepping through a file knows
 --- where the reader is going next and this module does not; the state belongs
 --- to whoever owns the window, because two consumers scrubbing the same file
---- must not share a cursor (ROADMAP.md, "Frame stepping"). So `media.nvim`
+--- must not share a cursor. So `media.nvim`
 --- offers this and `hover.nvim` decides when to call it — with the offset it
 --- would ask for on the next press, while the reader is still looking at this
 --- one.

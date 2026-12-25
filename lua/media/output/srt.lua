@@ -1,7 +1,7 @@
 ---@module 'media.output.srt'
 ---@brief SubRip (`.srt`) — the subtitle format every player reads.
 ---@description
---- Phase 1 of ROADMAP.md's "Transcription": the data model
+--- The data model
 --- (`Media.Segment`/`Media.Transcript`) was always the point of making
 --- timestamps mandatory on every engine, and this is what they were mandatory
 --- *for*. Nothing here asks an engine for anything new.

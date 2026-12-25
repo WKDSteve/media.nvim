@@ -1,7 +1,7 @@
 ---@module 'media.hub.actions'
 ---@brief What you can do to a row, and doing it to several rows at once.
 ---@description
---- The action table from ROADMAP.md's "The hub", and the batch flow beside it.
+--- The action table of the dashboard, and the batch flow beside it.
 ---
 --- **Actions are offered per kind *and* per availability, and the second half
 --- is the interesting one.** A row whose tool is not installed still shows its

@@ -296,7 +296,7 @@
 
 --- One timed piece of a transcript. Mandatory on every engine's output, not
 --- optional: without it there is no SRT/VTT and no jumping back into the
---- source at the point a line came from (ROADMAP.md, "the engine interface").
+--- source at the point a line came from.
 --- An engine that cannot produce real timestamps returns one segment
 --- spanning the whole file — the shape stays uniform either way.
 ---@class Media.Segment

@@ -1,8 +1,8 @@
 ---@module 'media.engines.faster_whisper'
 ---@brief Local transcription via faster-whisper's CLI, `whisper-ctranslate2`.
 ---@description
---- The third engine (ROADMAP.md: "faster_whisper, local, CTranslate2, fastest
---- per watt"). `pip install whisper-ctranslate2` installs a console entry
+--- The third engine: local, CTranslate2, fastest per watt.
+--- `pip install whisper-ctranslate2` installs a console entry
 --- point with openai-whisper's command line, run on CTranslate2 instead of
 --- PyTorch: several times faster on a CPU at the same accuracy, and no
 --- ffmpeg needed (it decodes through PyAV).
