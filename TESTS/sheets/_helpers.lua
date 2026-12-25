@@ -251,6 +251,17 @@ function _G.exists(path)
   return vim.uv.fs_stat(path) ~= nil
 end
 
+---Call it before a Markdown file is opened whose screen is compared: Neovim 0.12 highlights Markdown with treesitter by
+---itself and 0.11 does not (the `#` of a heading has another colour there), so 0.11 is told to, and one snapshot fits both.
+function _G.markdown_by_treesitter()
+  vim.api.nvim_create_autocmd("FileType", {
+    pattern = "markdown",
+    callback = function(ev)
+      vim.treesitter.start(ev.buf)
+    end,
+  })
+end
+
 ---A project `recordings` below the temp directory (`_G.rec`), images.nvim absent, media.nvim with a key per
 ---tree action (`gmt`, `gmp`, `gms`) and the own tree of filetree.nvim open on it, the cursor in README.md.
 ---The recordings are a few bytes each (nothing here decodes them) unless `video` is set: then
