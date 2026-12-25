@@ -54,6 +54,16 @@ function M.player()
   return argv, nil
 end
 
+--- Forget whether the configured player was found, so the next `player` looks at the PATH again: lib.nvim remembers
+--- the answer.
+---@return nil
+function M.reset()
+  local player = require("media.config").get().player
+  local name = type(player) == "table" and player[1] or player
+  local ok, executable = pcall(require, "lib.nvim.cross.executable")
+  if ok and type(name) == "string" then executable.clear(name) end
+end
+
 --- Play `path`, in a configured player or in whatever the system opens it with.
 ---@param path string
 ---@return boolean ok

@@ -53,6 +53,30 @@ return function(H)
   H.match(perr3, "not found", "...and says so")
   H.match(perr3, "__play_spec_missing_binary__", "...naming what was configured")
 
+  -- ── a player installed while Neovim was suspended is found after it ─────
+  for _, form in ipairs({ "a string", "a list" }) do
+    local tool = "__play_spec_late__"
+    local dir = vim.fn.tempname()
+    vim.fn.mkdir(dir, "p")
+    local path = vim.env.PATH
+    local ok_run, err_run = pcall(function()
+      vim.env.PATH = dir
+      config.setup({ player = form == "a string" and tool or { tool, "--fs" } })
+      require("media.bindings.autocmds").setup()
+      play.reset()
+      H.eq(play.player(), nil, form .. ": not installed yet")
+      local file = dir .. "/" .. tool .. (vim.fn.has("win32") == 1 and ".exe" or "")
+      vim.fn.writefile({ "" }, file)
+      if vim.fn.has("win32") == 0 then vim.uv.fs_chmod(file, 493) end
+      vim.api.nvim_exec_autocmds("VimResume", { group = "MediaNvim" })
+      H.eq((play.player() or {})[1], tool, form .. ": installed, and found after the suspend")
+    end)
+    vim.env.PATH = path
+    play.reset()
+    vim.fn.delete(dir, "rf")
+    assert(ok_run, err_run)
+  end
+
   -- ── M.player(): neither a string nor an argv list is a config error ────
   -- Deliberately an invalid shape, to exercise M.player()'s own guard.
   ---@diagnostic disable-next-line: assign-type-mismatch

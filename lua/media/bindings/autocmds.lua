@@ -24,9 +24,10 @@ function M.setup()
   -- was missing". Cheap to act on: the next lookup does three `fs_stat` calls.
   vim.api.nvim_create_autocmd("VimResume", {
     group = group,
-    desc = "media.nvim: look for ffmpeg again after a suspend",
+    desc = "media.nvim: look for ffmpeg and the player again after a suspend",
     callback = function()
       require("media.core.bin").reset()
+      require("media.core.play").reset()
     end,
   })
 end
