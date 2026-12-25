@@ -5,7 +5,7 @@
 | | |
 | --- | --- |
 | Neovim | **0.11+** (`vim.system`, `vim.uv`) |
-| [lib.nvim](https://github.com/WKDSteve/lib.nvim) | recommended — soft dependency, see below |
+| [lib.nvim](https://github.com/WKDSteve/lib.nvim) | recommended — soft dependency, see below; required for `key=value` arguments of `:Media` |
 | `ffmpeg` + `ffprobe` | required — one install, both binaries |
 | `mpv` | optional — sound for a played run, and `:Media window` / `media.play_window()` |
 | [whisper.cpp](https://github.com/ggml-org/whisper.cpp)'s `whisper-cli` + a GGML model | optional — `media.transcribe()` / `:Media transcribe` |
@@ -18,6 +18,10 @@ equivalent when it is missing (`:checkhealth media` reports this under
 poorer: `:Media` loses tab completion, the float dashboard becomes a
 `vim.notify` list, and a transcription runs with no progress indicator or
 cancel key. Install it unless you have a specific reason not to.
+
+One limitation is not a fallback: **the `key=value` arguments of `:Media`**
+(`at=`, `width=`, `rows=`, `out=`, …) require lib.nvim. Without it they are not
+read.
 
 ```bash
 winget install Gyan.FFmpeg          # Windows

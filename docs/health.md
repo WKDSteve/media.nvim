@@ -33,7 +33,7 @@ directory produces *"no frame was written"* from a renderer that ran perfectly.
 | Line | Means |
 | --- | --- |
 | `lib.nvim found` | keymap registry, `:Media` tab completion, scratch windows |
-| `lib.nvim not installed` | the plugin still works; the command loses completion and the keys lose the registry's diagnostics |
+| `lib.nvim not installed` | the plugin still works; the command loses completion and the keys lose the registry's diagnostics. `key=value` arguments require lib.nvim |
 | `images found` | rendered stills are drawn in the terminal |
 | `images not installed` | stills open in the system image viewer instead |
 | `pdfport found` / `pdfport not installed` | `:Media text` reads a PDF through pdfport.nvim; without it PDFs cannot be read |

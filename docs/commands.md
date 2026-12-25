@@ -3,7 +3,7 @@
 One verb, `:Media`, with routes. Built through `lib.nvim`'s usercmd composer, so
 every subcommand and every path argument completes with `<Tab>`. Without
 lib.nvim the same subcommands exist with plain completion, but the `key=value`
-arguments (`at=`, `width=`, `out=`, …) are not read.
+arguments (`at=`, `width=`, `out=`, …) require lib.nvim and are not read.
 
 Every path-taking route resolves its target in this order:
 
