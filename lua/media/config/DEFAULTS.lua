@@ -151,8 +151,8 @@ return {
     timeout_ms = 120000,
   },
 
-  --- Turning speech into text — the transcription half of this plugin
-  --- (ROADMAP.md's "Transcription" section). Three engines (`whisper_cpp`,
+  --- Turning speech into text — the transcription half of this plugin.
+  --- Three engines (`whisper_cpp`,
   --- `faster_whisper`, `openai_whisper`), four output modes including SRT and
   --- VTT.
   transcribe = {
@@ -192,9 +192,8 @@ return {
     --- `"transcribe"` keeps the source language; `"translate"` asks the
     --- engine for English, the only target language an engine like
     --- whisper.cpp can produce directly. Every other target language goes
-    --- through language.nvim afterwards — see ROADMAP.md's "Transcription"
-    --- section for why that split is not a preference but where the
-    --- capability actually lives.
+    --- through language.nvim afterwards: that is where the capability
+    --- actually lives.
     ---@type "transcribe"|"translate"
     task = "transcribe",
 
@@ -228,8 +227,7 @@ return {
     whisper_cpp = {
       --- Absolute path to a GGML model file (e.g. `ggml-base.en.bin`). `nil`
       --- means "not configured" — `:checkhealth media` reports it rather
-      --- than this plugin ever guessing at, or downloading, a model; see
-      --- ROADMAP.md's "Risks and known traps".
+      --- than this plugin ever guessing at, or downloading, a model.
       ---@type string|nil
       model = nil,
 
@@ -284,7 +282,7 @@ return {
       --- Whether a model that is not downloaded yet may be fetched by
       --- whisper on first use. `false` turns that into an error naming the
       --- file and its size class, because a model is up to 3 GB and this
-      --- plugin never downloads one unasked (ROADMAP.md's "Risks").
+      --- plugin never downloads one unasked.
       ---@type boolean
       allow_download = false,
     },
@@ -327,7 +325,7 @@ return {
   render_concurrency = 4,
 
   --- The dashboard (`:Media`, `:Media dashboard`) — what a scan walks into and
-  --- how far it goes before giving up. ROADMAP.md's "The hub" has the rest.
+  --- how far it goes before giving up.
   hub = {
     --- Directory names a scan does not descend into, on top of `.git` and
     --- `node_modules`, which are always skipped.

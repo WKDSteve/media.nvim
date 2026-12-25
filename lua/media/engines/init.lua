@@ -2,7 +2,7 @@
 ---@brief Loads and registers every built-in transcription engine.
 ---@description
 --- Three entries today (`whisper_cpp`, `faster_whisper`, `openai_whisper`);
---- `openai_api` and `custom` join this list in a later phase (ROADMAP.md).
+--- `openai_api` and `custom` are not built in.
 --- The order here is the registry's order, which `:Media engines` lists.
 --- Idempotent and cheap to call more than once — `media.setup()` calls it
 --- eagerly, `media.core.resolver` calls it again lazily for the caller that

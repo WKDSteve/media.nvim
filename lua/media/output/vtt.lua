@@ -1,7 +1,7 @@
 ---@module 'media.output.vtt'
 ---@brief WebVTT (`.vtt`) — the subtitle format a browser reads.
 ---@description
---- The other half of phase 1 (ROADMAP.md, "Transcription"), and the sibling of
+--- The sibling of
 --- `media.output.srt`: same segments, same cue preparation
 --- (`media.core.segments.cues`), two formats that differ in four small places
 --- and are wrong in exactly the same way when one of them is copied from the

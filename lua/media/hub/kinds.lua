@@ -2,7 +2,7 @@
 ---@brief What sort of file this is, and what turning it into text would mean.
 ---@description
 --- The dashboard's vocabulary, and the reason this plugin is called `media`
---- rather than `transcribe` (ROADMAP.md, "The hub"): one list that shows
+--- rather than `transcribe`: one list that shows
 --- images, PDFs, audio and video side by side has to be allowed to know all
 --- four, while none of the four is forced to know the others. This module is
 --- where that knowledge is allowed to sit, and every route out of it is a
@@ -21,7 +21,7 @@
 --- reader who finds a sidecar should be able to tell from its name how much to
 --- trust it — and a corpus tool should be able to exclude the two lossy ones
 --- without excluding the third (`case/similar.lua` already does exactly that
---- for OCR, and ROADMAP.md's "Risks" section extends the rule to transcripts).
+--- for OCR, and the same rule fits transcripts).
 ---
 --- The first two are the ecosystem's, unchanged: `casedesk.nvim`'s
 --- `ocr.sidecar_path` writes `.ocr.md`, `media.output.sidecar` writes

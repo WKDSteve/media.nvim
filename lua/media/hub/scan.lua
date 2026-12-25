@@ -1,7 +1,7 @@
 ---@module 'media.hub.scan'
 ---@brief Which files are here, and whether their text is missing, stale or fine.
 ---@description
---- The dashboard's input (ROADMAP.md, "The hub"). Three words of scope, one
+--- The dashboard's input. Three words of scope, one
 --- walk, and a three-way answer per file.
 ---
 --- **`cfile` / `cwd` / `path=<dir>` are the ecosystem's three words**, the same

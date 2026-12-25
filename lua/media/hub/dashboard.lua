@@ -2,9 +2,8 @@
 ---@brief One list across image, pdf, audio and video — and whether their text
 ---is there.
 ---@description
---- The view over `media.hub.scan` (ROADMAP.md, "The hub"). Its row format is
---- the roadmap's own, and the one column that justifies the whole thing is the
---- last one: **stale** is a distinct state from **missing**, because missing is
+--- The view over `media.hub.scan`. The one column that justifies the whole
+--- thing is the last one: **stale** is a distinct state from **missing**, because missing is
 --- a job not yet done and stale is a file on disk quietly answering questions
 --- about a version of the source that no longer exists.
 ---

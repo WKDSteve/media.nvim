@@ -467,8 +467,8 @@ function M.run(action, path, opts)
       return
     end
 
-    -- Transcription is minutes, not seconds (ROADMAP.md's "Risks and known
-    -- traps"), and a run used to say "transcribing…" once and then go silent
+    -- Transcription is minutes, not seconds, and a run used to say
+    -- "transcribing…" once and then go silent
     -- for all of them. `progress` is the live indicator; the notify stays as
     -- the fallback for an install without lib.nvim, so the command is never
     -- completely mute.

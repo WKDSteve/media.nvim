@@ -1,8 +1,7 @@
 ---@module 'media.engines.openai_whisper'
 ---@brief Local transcription via OpenAI's reference `whisper` CLI (PyTorch).
 ---@description
---- The second engine (ROADMAP.md's candidate list: "openai_whisper, local,
---- reference implementation"). What `pip install openai-whisper` installs:
+--- The second engine: local, the reference implementation. What `pip install openai-whisper` installs:
 --- a Python console entry point `whisper`, which takes a model *name*
 --- (`tiny` … `large-v3`, `turbo`) rather than a file, and fetches that
 --- model into its own cache on first use.
@@ -22,7 +21,7 @@
 --- traceback and `Skipping <file> due to <Error>: <msg>`, and moves on — so
 --- the missing JSON, not the exit code, is the test; see `M.failure_reason`.
 ---
---- **Model downloads.** ROADMAP.md's "Risks" rule is that this plugin never
+--- **Model downloads.** The rule is that this plugin never
 --- fetches a model unasked, and whisper fetches one silently the first time
 --- a name is used (`turbo` is 1.6 GB). So before a run the model file is
 --- looked for in whisper's cache; a missing one is an error naming the
