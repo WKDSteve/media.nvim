@@ -63,7 +63,8 @@ when there is none it opens the dashboard.
 > it falls back to a plain Neovim equivalent, `:checkhealth media` included.
 > It is the one worth having anyway: without it `:Media` loses tab
 > completion, the float dashboard becomes a `vim.notify` list, and a
-> transcription runs with no progress indicator. See
+> transcription runs with no progress indicator. The `key=value` arguments of
+> `:Media` (`at=`, `width=`, …) require it: without it they are not read. See
 > [Requirements](docs/installation.md#requirements).
 
 ---
