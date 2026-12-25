@@ -21,7 +21,7 @@ return {
   },
   steps = {
     {
-      lua = [[dofile(vim.fn.getcwd() .. "/TESTS/sheets/_helpers.lua"); _G.tree_boot()]],
+      lua = [[dofile(vim.fn.getcwd() .. "/TESTS/sheets/_helpers.lua"); _G.markdown_by_treesitter(); _G.tree_boot()]],
       note = "the project recordings, media.nvim, the own tree on the left",
     },
     {
