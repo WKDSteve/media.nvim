@@ -63,6 +63,26 @@ Group `MediaNvim`.
 | --- | --- |
 | `VimResume` | forgets where ffmpeg and the configured `player` were (or were not) found, so installing one while Neovim is open takes effect |
 
+Further groups, each only while it is needed:
+
+| Group | Event | Does |
+| --- | --- | --- |
+| `MediaNvimPlayer` | `VimLeavePre` | stops mpv windows still open at exit; created with the first one |
+| `media.tree.transcripts` | `User FiletreeChanged`, `User FileopsChanged` | scans the tree roots again |
+| `media.tree.transcripts` | `User FiletreeFsChanged` | looks again at the media files of the named folders |
+| `media.tree.transcripts` | `User MediaTranscriptWritten`, `User MediaTranslationWritten` | updates the badge of that file |
+| `media.tree.transcripts` | `User FiletreeRoots`, `DirChanged` | follows the roots the tree shows |
+
+The `media.tree.transcripts` group exists only while a tree view shows the
+badges (option `tree`).
+
+### Events this plugin fires
+
+| Event (`User`) | When | `ev.data` |
+| --- | --- | --- |
+| `MediaTranscriptWritten` | a transcript sidecar was written | `{ path }` |
+| `MediaTranslationWritten` | a translation sidecar was written | `{ path }` |
+
 There is deliberately **no** autocommand that intercepts opening a media file.
 Claiming `BufReadCmd *.mp4` globally fights every file tree that has its own
 opinion, and turns a `:e` typo into a decode. A consumer that wants it builds it
