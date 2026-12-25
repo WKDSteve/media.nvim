@@ -14,6 +14,7 @@ require("media").setup({
   },
   timeout_ms = 15000,
   frame = { at = "10%", width = 800 },
+  frames = { from = nil, fps = 12, count = 24, width = 320 },
   sheet = { rows = 3, cols = 4, width = 1200, margin = 4, timeout_ms = 120000 },
   waveform = { width = 1200, height = 300, colors = "#9cdcfe", timeout_ms = 120000 },
   transcribe = {
@@ -32,6 +33,10 @@ require("media").setup({
     openai_whisper = { model = nil, model_dir = nil, device = nil, allow_download = false },
   },
   cache = { enabled = true, dir = nil, max_age_days = 30, max_mb = 2048 },
+  render_concurrency = 4,
+  hub = { exclude = { ".venv", "target", "dist", "build", ".cache" }, max_entries = 20000 },
+  tree = true,
+  progress_style = "auto",
   player = nil,
   window = { autofit = "80%x80%", ontop = true, args = {} },
   keymaps = {
@@ -507,7 +512,7 @@ player (`ffplay` never reports its position) and not a decoder.
 | `keymaps.frame` | `string\|string[]\|false` | `<leader>Mf` |
 | `keymaps.sheet` | `string\|string[]\|false` | `<leader>Ms` |
 | `keymaps.play` | `string\|string[]\|false` | `<leader>Mo` |
-| `keymaps.which_key` | `table\|boolean` | `true` |
+| `keymaps.which_key` | `table\|boolean` | `true` — the which-key group "media" on `<leader>M`; a table such as `{ group = "av" }` relabels it, `false` registers none |
 
 `<leader>M` was picked because the capital-M leader space is conventionally
 unused, and because these four want to sit together under one which-key group
