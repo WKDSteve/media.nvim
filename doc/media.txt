@@ -34,8 +34,9 @@ user PATH, and every running process inherited its copy at login. media.nvim
 probes both shim directories anyway, so it usually finds ffmpeg regardless.
 
 Optional: lib.nvim (keymap registry, command completion, progress display;
-without it `:Media` takes no `key=value` arguments), and images.nvim draws rendered stills in the terminal instead of
-handing them to an external viewer.
+without it `:Media` takes no `key=value` arguments), and images.nvim (draws
+rendered stills in the terminal instead of handing them to an external
+viewer).
 
 ==============================================================================
 2. SETUP                                                         *media-setup*
