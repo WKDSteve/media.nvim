@@ -303,10 +303,12 @@ end
 ---@param name string|nil  # one binary, or all of them
 ---@return nil
 function M.reset(name)
-  if name then
-    resolved[name] = nil
-  else
-    resolved = {}
+  local names = name and { name } or vim.tbl_keys(resolved)
+  -- lib.nvim remembers its look at the PATH as well, and would give the old answer again.
+  local ok, executable = pcall(require, "lib.nvim.cross.executable")
+  for _, known in ipairs(names) do
+    resolved[known] = nil
+    if ok then executable.clear(known) end
   end
 end
 

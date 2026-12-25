@@ -250,6 +250,33 @@ return function(H)
     assert(ok_run, err_run)
   end
 
+  -- ── a program installed while Neovim is open: reset() looks at the PATH
+  --    again, by name and for every name ─────────────────────────────────
+  for _, arg in ipairs({ "by name", "all" }) do
+    local tool = "__media_bin_spec_late__"
+    local dir = vim.fn.tempname()
+    vim.fn.mkdir(dir, "p")
+    local path = vim.env.PATH
+    local ok_run, err_run = pcall(function()
+      vim.env.PATH = dir
+      bin.reset(tool)
+      H.eq(bin.find(tool), nil, arg .. ": not installed yet")
+      local file = dir .. "/" .. tool .. (vim.fn.has("win32") == 1 and ".exe" or "")
+      vim.fn.writefile({ "" }, file)
+      if vim.fn.has("win32") == 0 then vim.uv.fs_chmod(file, 493) end
+      if arg == "all" then
+        bin.reset()
+      else
+        bin.reset(tool)
+      end
+      H.eq(bin.find(tool), tool, arg .. ": installed, and found after the reset")
+    end)
+    vim.env.PATH = path
+    bin.reset(tool)
+    vim.fn.delete(dir, "rf")
+    assert(ok_run, err_run)
+  end
+
   -- Leave no trace for later specs/consumers: real, uncached lookups again.
   bin.reset("ffmpeg")
   bin.reset("ffprobe")
