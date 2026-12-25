@@ -16,6 +16,9 @@ local notify = require("media.util.notify")
 
 local M = {}
 
+---@type { prefix: string, group: string } The which-key group the four default keys sit under.
+local GROUP = { prefix = "<leader>M", group = "media" }
+
 ---@type string[] Declaration order: what the docs and which-key read.
 M.ORDER = { "probe", "frame", "sheet", "play" }
 
@@ -73,6 +76,23 @@ function M.actions(cfg)
   return actions
 end
 
+---@internal
+--- `keymaps.which_key` as lib.nvim has to get it. Its registry lets the user's value replace the group
+--- of the spec, and only a group that names a `prefix` can be shown: `true` (the default) and a table
+--- without a `prefix` would both remove the "media" group instead of keeping or relabelling it.
+---@param cfg Media.Config.Keymaps
+---@return table
+local function for_registry(cfg)
+  local wk = cfg.which_key
+  local out = vim.tbl_extend("force", {}, cfg)
+  if wk == true then
+    out.which_key = nil
+  elseif type(wk) == "table" and wk[1] == nil and wk.prefix == nil then
+    out.which_key = vim.tbl_extend("force", { prefix = GROUP.prefix, group = GROUP.group }, wk)
+  end
+  return out
+end
+
 --- Bind the four keys globally.
 ---@param cfg Media.Config.Keymaps
 ---@return nil
@@ -84,10 +104,10 @@ function M.setup(cfg)
   local ok, keymap = pcall(require, "lib.nvim.bindings.keymap")
   if ok then
     keymap.register("media", {
-      which_key = { prefix = "<leader>M", group = "media" },
+      which_key = GROUP,
       order = M.ORDER,
       actions = M.actions(cfg),
-    }, cfg)
+    }, for_registry(cfg))
     return
   end
 

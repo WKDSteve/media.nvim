@@ -2,7 +2,8 @@
 
 One verb, `:Media`, with routes. Built through `lib.nvim`'s usercmd composer, so
 every subcommand and every path argument completes with `<Tab>`. Without
-lib.nvim the same subcommands exist with plain completion.
+lib.nvim the same subcommands exist with plain completion, but the `key=value`
+arguments (`at=`, `width=`, `out=`, …) are not read.
 
 Every path-taking route resolves its target in this order:
 
@@ -410,8 +411,7 @@ engine, language or model each get their own entry.
 
 Every other target language than English goes through
 [language.nvim](https://github.com/WKDSteve/language.nvim) afterwards,
-not through this command — see ROADMAP.md's "Transcription" section for why
-that split is where the capability actually lives, not a preference.
+not through this command: that is where the capability lives.
 
 ## `:Media engines`
 
@@ -453,8 +453,8 @@ Consumers get the same thing with a handle they can stop early:
 
 ## `:Media cache clear`
 
-Deletes every rendered still and forgets every remembered probe. Reports how many
-files went.
+Deletes every rendered still, converted audio track and cached transcript, and
+forgets every remembered probe. Reports how many files went.
 
 ## `:Media health`
 

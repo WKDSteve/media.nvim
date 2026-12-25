@@ -23,7 +23,6 @@ CONTENTS                                                      *media-contents*
 1. REQUIREMENTS                                           *media-requirements*
 
     Neovim 0.11+                (`vim.system`, `vim.uv`)
-    lib.nvim                    keymap registry, command completion
     ffmpeg + ffprobe            one install, both binaries
 
         winget install Gyan.FFmpeg      (Windows)
@@ -34,7 +33,8 @@ After a Windows install, restart the terminal: winget and scoop extend the
 user PATH, and every running process inherited its copy at login. media.nvim
 probes both shim directories anyway, so it usually finds ffmpeg regardless.
 
-Optional: images.nvim draws rendered stills in the terminal instead of
+Optional: lib.nvim (keymap registry, command completion, progress display;
+without it `:Media` takes no `key=value` arguments), and images.nvim draws rendered stills in the terminal instead of
 handing them to an external viewer.
 
 ==============================================================================
@@ -199,7 +199,8 @@ before you press one.
                         |:qa|. Size and behaviour are the `window` table —
                         see |media-configuration|.
 
-:Media cache clear      Delete every rendered still.
+:Media cache clear      Delete every rendered still, converted audio track
+                        and cached transcript.
 
 :Media health           Run |:checkhealth| media.
 
@@ -228,6 +229,7 @@ Rebind or disable individually through `keymaps` — see
               ["whisper-ctranslate2"] = nil },
       timeout_ms = 15000,
       frame = { at = "10%", width = 800 },
+      frames = { from = nil, fps = 12, count = 24, width = 320 },
       sheet = { rows = 3, cols = 4, width = 1200, margin = 4,
                 timeout_ms = 120000 },
       waveform = { width = 1200, height = 300, colors = "#9cdcfe",
@@ -244,11 +246,14 @@ Rebind or disable individually through `keymaps` — see
         openai_whisper = { model = nil, model_dir = nil, device = nil,
                            allow_download = false },
       },
-      cache = { enabled = true, dir = nil },
+      cache = { enabled = true, dir = nil, max_age_days = 30, max_mb = 2048 },
       render_concurrency = 4,
+      hub = { exclude = { ".venv", "target", "dist", "build", ".cache" },
+              max_entries = 20000 },
       tree = true,  -- true | { badge = "txt", preview = false } | false
       progress_style = "auto",  -- auto|notify|statusline|fidget|float|kit
       player = nil,
+      window = { autofit = "80%x80%", ontop = true, args = {} },
       keymaps = {
         preset = true,
         probe = "<leader>Mp",
@@ -339,7 +344,15 @@ transcribe.openai_whisper.allow_download
 
 cache.dir                  nil means stdpath("cache")/media.nvim. The key
                            carries the source file's mtime, so entries never
-                           go stale and never need expiring.
+                           go stale.
+
+cache.max_age_days,        Once per session the directory is trimmed in the
+cache.max_mb               background: files older than this go, then the
+                           oldest until the total fits. 0 or false lifts a
+                           limit.
+
+hub.exclude,               For |:Media| dashboard: more directory names never
+hub.max_entries            descended into, and the bound of one scan.
 
 player                     nil hands the file to the system's default
                            handler. A string or argv list overrides it.
@@ -374,6 +387,8 @@ The reasoning for every default is in lua/media/config/DEFAULTS.lua.
                               -- no callback; for a consumer that steps
     media.frames(path, { count = 24, fps = 12 }, function(pngs, err) end)
     media.sheet(path, { rows = 3, cols = 4 }, function(png, err) end)
+    media.waveform(path, { width = 1200 }, function(png, err) end)
+    media.spectrogram(path, { width = 1200 }, function(png, err) end)
     media.play(path)          -- returns ok, err; hand off, not owned
     media.audio(path, { at = 0 }, function(handle, err) end)
     media.audio_available()   -- mpv on PATH (or bin.mpv configured)?

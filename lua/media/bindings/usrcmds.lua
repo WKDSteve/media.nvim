@@ -925,12 +925,32 @@ end
 --- The command without lib.nvim: same subcommands, plain completion.
 ---@return nil
 function M.register_fallback()
+  local subcommands = {
+    "probe",
+    "frame",
+    "sheet",
+    "waveform",
+    "spectrogram",
+    "dashboard",
+    "text",
+    "transcribe",
+    "engines",
+    "play",
+    "window",
+    "cache",
+    "health",
+  }
   vim.api.nvim_create_user_command("Media", function(cmd)
     if #cmd.fargs == 0 then
       M.bare(nil)
       return
     end
     local sub = cmd.fargs[1]
+    -- `:Media [path]`: a first word that names no subcommand is the path.
+    if not vim.tbl_contains(subcommands, sub) then
+      M.bare(sub)
+      return
+    end
     local path = M.resolve_path(cmd.fargs[2])
     if sub == "cache" then
       say(("%d cached still(s) removed"):format(require("media").clear_cache()))
@@ -977,21 +997,7 @@ function M.register_fallback()
       if line:match("^%s*Media%s+%S*$") then
         return vim.tbl_filter(function(name)
           return name:find(arg_lead, 1, true) == 1
-        end, {
-          "probe",
-          "frame",
-          "sheet",
-          "waveform",
-          "spectrogram",
-          "dashboard",
-          "text",
-          "transcribe",
-          "engines",
-          "play",
-          "window",
-          "cache",
-          "health",
-        })
+        end, subcommands)
       end
       return complete_media_path(arg_lead)
     end,
