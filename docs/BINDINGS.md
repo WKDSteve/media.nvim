@@ -61,7 +61,7 @@ Group `MediaNvim`.
 
 | Event | Does |
 | --- | --- |
-| `VimResume` | forgets where ffmpeg was (or was not) found, so installing it while Neovim is open takes effect |
+| `VimResume` | forgets where ffmpeg and the configured `player` were (or were not) found, so installing one while Neovim is open takes effect |
 
 There is deliberately **no** autocommand that intercepts opening a media file.
 Claiming `BufReadCmd *.mp4` globally fights every file tree that has its own
