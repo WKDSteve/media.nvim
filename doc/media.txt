@@ -267,9 +267,10 @@ Rebind or disable individually through `keymaps` — see
 <
 bin.ffmpeg, bin.ffprobe,   An explicit path, for a binary installed but not
 bin.mpv, bin.whisper       on PATH. Honoured even when it does not exist, so
-                           the error names your own setting. mpv is optional
-                           -- only |media.audio()| uses it, and its absence
-                           just means a played run stays silent.
+                           the error names your own setting. mpv is optional:
+                           media.audio(), media.play_window() and `:Media
+                           window` use it; without it a played run stays
+                           silent and no window can be opened.
 
 tree                       In a tree view (the own tree of filetree.nvim): a
                            badge on media files that have a .transcript.md,
@@ -322,7 +323,9 @@ progress_style             How :Media transcribe shows that it is working.
 
 transcribe.engine          "auto" by default: the first engine in
                            transcribe.auto that is installed AND has a usable
-                           model. Name an engine to always use that one.
+                           model. Name an engine to use that one;
+                           transcribe.fallback is tried only when it is not
+                           installed.
 
 transcribe.lang            A code, region tag or name ("de", "de-AT",
                            "german", "deutsch"), checked before a run starts.
@@ -349,8 +352,7 @@ cache.dir                  nil means stdpath("cache")/media.nvim. The key
 
 cache.max_age_days,        Once per session the directory is trimmed in the
 cache.max_mb               background: files older than this go, then the
-                           oldest until the total fits. 0 or false lifts a
-                           limit.
+                           oldest until the total fits. 0 lifts a limit.
 
 hub.exclude,               For |:Media| dashboard: more directory names never
 hub.max_entries            descended into, and the bound of one scan.
