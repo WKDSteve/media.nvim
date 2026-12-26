@@ -8,7 +8,8 @@ if not ok or not media.available() then
   return -- degrade; do not error
 end
 
-media.is_video(path)                    -- by extension, no process started
+media.setup({})                         -- optional
+media.is_video(path)                    -- by extension, no process started; also is_audio, is_media
 media.probed(path)                      -- what is already known, synchronous, may be nil
 
 media.probe(path, function(probe, err)
@@ -35,6 +36,10 @@ end)
 
 local handle = media.play_window(path, { at = 90 })                  -- a real mpv window; see media.player_available()
 -- handle.stop()  -- ends the window and its process tree; idempotent, and run for you at :qa
+
+media.transcribe_available()            -- is any engine installed and usable
+media.audio_available()                 -- is mpv there (player_available() asks the same)
+media.clear_cache()                     -- deletes the cached files, returns how many
 ```
 
 Every callback runs exactly once and on the main loop, so it may touch the

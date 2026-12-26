@@ -47,13 +47,19 @@ lua/media/
     text.lua            -- `:Media text` -- one verb, four kinds, every route a pcall
     dashboard.lua       -- the row format, the float, the keys and the batch
     actions.lua         -- what you can do to a row, and doing it to several at once
+    transcripts.lua     -- which media files below a folder have a transcript
   integrations/
     menu.lua            -- the same actions on the right mouse button
+    tree.lua            -- badge, preview and actions in a tree view
+  util/
+    notify.lua          -- messages with the plugin's name
+    waiters.lua         -- answering everyone who waits for one result
+    write.lua           -- writing a text file
   bindings/
     init.lua            -- one entry point, idempotent
     keymaps.lua         -- the four keys
     usrcmds.lua         -- :Media and its routes
-    autocmds.lua        -- one, and a note about the one that is missing on purpose
+    autocmds.lua        -- VimResume, and a note about the one that is missing on purpose
   @types/init.lua       -- every alias, defined once
 ```
 
