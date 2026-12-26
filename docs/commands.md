@@ -7,7 +7,7 @@ arguments (`at=`, `width=`, `out=`, …) require lib.nvim and are not read.
 
 Every path-taking route resolves its target in this order:
 
-1. the explicit `[path]` argument, expanded (`~`, `$VAR`, `%`);
+1. the explicit `[path]` argument, expanded (`~`, `$VAR`, `%VAR%`);
 2. `<cfile>` — the path under the cursor, when it names a readable file;
 3. the current buffer's own name.
 
@@ -335,8 +335,9 @@ mode even with `-l de`.
 `{ "whisper_cpp", "faster_whisper", "openai_whisper" }`, fastest first — and takes the first one that can
 actually run: a whisper.cpp with no model, or an openai-whisper whose model
 is not downloaded while downloads are off, is passed over. When nothing is
-ready the error names each engine and why. A *named* engine is never passed
-over: you get its own error instead.
+ready the error names each engine and why. A *named* engine is not asked
+whether it is ready, so you get its own error; it is passed over only when it
+is not installed and `transcribe.fallback` names another one.
 
 ### Where the transcript goes
 

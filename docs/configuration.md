@@ -74,8 +74,9 @@ environment (`$CONDA_PREFIX`) first, then Python's own `Scripts` directories
 newest first, and the Microsoft Store Python's), `~/.local/bin` (pipx), and a
 conda base that was never activated (`~/miniconda3`, `~/anaconda3`,
 `~/miniforge3`). This is the escape hatch for everything it does not guess. `mpv` is looked up the same way
-as `ffmpeg`/`ffprobe` and is optional: it is only used for `media.audio`, and
-its absence just means a played run stays silent.
+as `ffmpeg`/`ffprobe` and is optional: it is used by `media.audio`,
+`media.play_window` and `:Media window`; without it a played run stays silent
+and no window can be opened.
 
 An explicit path is honoured even when it does not exist, on purpose: the error
 you then get names your own setting, which is a better place to start looking
@@ -396,8 +397,8 @@ downstream of this plugin, not a `task` value here.
 | --- | --- | --- |
 | `cache.enabled` | `boolean` | `true` |
 | `cache.dir` | `string\|nil` | `nil` → `stdpath("cache")/media.nvim` |
-| `cache.max_age_days` | `number\|nil` | `30` — older files are removed; `0` (or `false`) keeps them |
-| `cache.max_mb` | `number\|nil` | `2048` — above this the oldest files go first; `0` (or `false`) is unlimited |
+| `cache.max_age_days` | `number\|nil` | `30` — older files are removed; `0` keeps them |
+| `cache.max_mb` | `number\|nil` | `2048` — above this the oldest files go first; `0` is unlimited |
 
 Rendered stills live on disk and outlive the session. The key carries the source
 file's mtime, so an entry is safe to keep forever and an edited file misses.
