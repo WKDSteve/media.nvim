@@ -108,8 +108,8 @@ local next_listener = 0
 local scans = {}
 ---@type table<string, Media.Hub.Transcripts.Status>  files looked at one by one that no finished scan covers
 local loose = {}
----@type uv.uv_timer_t|nil
-local timer = nil
+---@type table|nil  # `lib.nvim.debounce` handle, made with the first change a listening tree sees
+local pending = nil
 local badge_text = "transcript"
 ---@type Media.Hub.Transcripts.Result|nil
 local last = nil
@@ -372,19 +372,11 @@ end
 
 ---`rescan` after `DEBOUNCE_MS` without another call.
 function M.rescan_soon()
-  if not timer then timer = vim.uv.new_timer() end
-  if not timer then
-    M.rescan()
-    return
-  end
-  timer:stop()
-  timer:start(
-    M.DEBOUNCE_MS,
-    0,
-    vim.schedule_wrap(function()
+  pending = pending
+    or require("lib.nvim.debounce").new(function()
       M.rescan()
-    end)
-  )
+    end, M.DEBOUNCE_MS)
+  pending.call()
 end
 
 local function start_listening()
@@ -430,10 +422,9 @@ end
 
 local function stop_listening()
   pcall(vim.api.nvim_del_augroup_by_name, AUGROUP)
-  if timer then
-    timer:stop()
-    if not timer:is_closing() then timer:close() end
-    timer = nil
+  if pending then
+    pending.cancel() -- a scan that is already queued does not run either
+    pending = nil
   end
   for _, scan in pairs(scans) do
     if scan.cancel then scan.cancel() end
