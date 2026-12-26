@@ -89,7 +89,9 @@ end
 ---@param path string|nil
 ---@return boolean
 function M.is_media(path)
-  return M.is_video(path) or M.is_audio(path)
+  -- One look at the extension: a file tree asks this for every entry of a folder.
+  local ext = M.extension(path)
+  return ext ~= nil and (VIDEO[ext] == true or AUDIO[ext] == true)
 end
 
 --- Every extension this plugin claims, sorted.

@@ -16,6 +16,18 @@ return function(H)
   H.falsy(formats.is_media(""), "nor is the empty string")
   H.falsy(formats.is_media("/tmp/mp4"), "an extension is not a filename")
 
+  -- A file tree asks `is_media` for every entry of a folder: the extension is worked out once.
+  local extension, looks = formats.extension, 0
+  formats.extension = function(path)
+    looks = looks + 1
+    return extension(path)
+  end
+  local answered = { formats.is_media("notes.md"), formats.is_media("song.opus") }
+  formats.extension = extension
+  H.eq(answered[1], false, "text")
+  H.eq(answered[2], true, "audio")
+  H.eq(looks, 2, "one look per file")
+
   -- A path lifted out of a markdown link routinely carries a trailing space,
   -- and rejecting it would make the commands fail exactly where they are most
   -- useful.
