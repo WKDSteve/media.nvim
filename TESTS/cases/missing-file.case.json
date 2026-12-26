@@ -1,0 +1,14 @@
+{
+  "schema": "testing-case/1",
+  "kind": "case",
+  "id": "missing-file",
+  "title": ":Media probe on a path that does not exist warns and opens nothing",
+  "engine": "rpc",
+  "steps": [
+    {"lua":"dofile(vim.fn.getcwd() .. \"/TESTS/sheets/_helpers.lua\"); require(\"media\").setup({})","note":"the plugin, with its notifications noted"},
+    {"keys":":Media probe TESTS/no-such-clip.mp4<CR>","note":"a path that does not exist"},
+    {"wait":"#_G.warnings > 0","note":"the answer is a warning"},
+    {"expect":"_G.warnings[1]:find(\"no-such-clip\", 1, true) ~= nil","note":"it names the file"},
+    {"expect":"_G.floattext() == \"\"","note":"no window opens"}
+  ]
+}
