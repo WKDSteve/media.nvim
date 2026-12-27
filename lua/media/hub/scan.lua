@@ -62,6 +62,19 @@ local function expand_path(path)
   end))
 end
 
+---@internal
+--- The folder a typed `path=` value names. A folder that is there under exactly this name is that one: `$` and `%`
+--- are ordinary characters in a name, and only a leading `~` is the home folder then. Anything else is expanded.
+---@param arg string
+---@return string
+local function typed_dir(arg)
+  local named = arg
+  if arg == "~" or arg:match("^~[/\\]") then named = (uv.os_homedir() or "~") .. arg:sub(2) end
+  local stat = uv.fs_stat(named)
+  if stat and stat.type == "directory" then return named end
+  return expand_path(arg)
+end
+
 --- Directory names never descended into, whatever the configuration says.
 ---
 --- `node_modules` is named in the roadmap itself, and for the obvious reason:
@@ -106,7 +119,7 @@ local ALWAYS_EXCLUDE = {
 function M.root(scope, arg)
   scope = scope or "cwd"
 
-  -- A `$NAME` in the name of a folder is part of the name; what was typed is expanded below, once.
+  -- A `$NAME` in the name of a folder is part of the name; what was typed is expanded below, at most once.
   local literal = { expand_env = false }
 
   if scope == "cwd" then return vim.fs.normalize(uv.cwd() or vim.fn.getcwd(), literal) end
@@ -124,7 +137,7 @@ function M.root(scope, arg)
     if not arg or arg == "" then
       return nil, "the `path` scope needs a directory: :Media dashboard path=<dir>"
     end
-    local expanded = vim.fn.fnamemodify(expand_path(arg), ":p")
+    local expanded = vim.fn.fnamemodify(typed_dir(arg), ":p")
     if vim.fn.isdirectory(expanded) == 0 then return nil, "not a directory: " .. arg end
     return vim.fs.normalize(expanded, literal)
   end

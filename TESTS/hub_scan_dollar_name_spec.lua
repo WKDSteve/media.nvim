@@ -28,8 +28,10 @@ return function(H)
     vim.api.nvim_set_current_buf(bufnr)
     H.eq(scan.root("cfile"), dir, "cfile")
 
-    -- what was typed is still expanded, once
-    H.eq(scan.root("path", base .. "/$MEDIA_SPEC_NAME"), base .. "/elsewhere", "path=$NAME")
+    -- a typed folder that is there under exactly this name is that one
+    H.eq(scan.root("path", base .. "/$MEDIA_SPEC_NAME"), dir, "path=, the folder of this name")
+    -- no folder of this name: a variable, expanded once
+    H.eq(scan.root("path", base .. "/%MEDIA_SPEC_NAME%"), base .. "/elsewhere", "path=%NAME%")
   end)
 
   vim.api.nvim_set_current_dir(cwd)
