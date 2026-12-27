@@ -61,8 +61,9 @@ before you press one.
                                                                       *:Media*
 :Media [path]           Describe the file: duration, size, bitrate,
                         resolution, frame rate, codecs, channels. Same as
-                        `:Media probe`. With no path and no file under the
-                        cursor it opens `:Media dashboard` instead.
+                        `:Media probe`. With no path, no file under the
+                        cursor and no file in the current buffer it opens
+                        `:Media dashboard` instead.
 
 :Media probe [path]     As above.
 
@@ -183,8 +184,8 @@ before you press one.
                         media` says what is missing.
 
 :Media engines          List registered transcription engines, whether each
-                        is available and ready right now, and which one
-                        `auto` would pick.
+                        is available and ready right now, and which one a
+                        run without `engine=` would use.
 
 :Media play [path]      Hand the file to an external player (the configured
                         `player`, or the system default). Fire and forget.
@@ -397,8 +398,8 @@ The reasoning for every default is in lua/media/config/DEFAULTS.lua.
     media.audio_available()   -- mpv on PATH (or bin.mpv configured)?
     media.play_window(path, { at = 90 })  -- returns handle, err; a real mpv window
     media.transcribe(path, {}, function(transcript, err) end)  -- speech to text
-    media.transcribe_available()  -- any registered engine available?
-    media.player_available()  -- same check, for the windowed player
+    media.transcribe_available()  -- can the configured engine chain run?
+    media.player_available()  -- is mpv there, for play_window()?
     media.clear_cache()       -- returns the number of files removed
 <
 Every callback runs exactly once and on the main loop, so it may touch the
