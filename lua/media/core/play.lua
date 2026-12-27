@@ -114,7 +114,11 @@ function M.play(path)
     -- Deliberately not awaited: the point is that the player outlives this
     -- call. Its exit code is of no interest to anybody here, and waiting for it
     -- would block the editor for the length of the film.
-    vim.system(argv, {})
+    -- `pcall`ed: `vim.system` raises when the program is found and still cannot be spawned.
+    local spawned, why = pcall(vim.system, argv, {})
+    if not spawned then
+      return false, ("could not start %s: %s — check `player`"):format(argv[1], tostring(why))
+    end
     return true, nil
   end
 
