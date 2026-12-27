@@ -7,7 +7,8 @@ arguments (`at=`, `width=`, `out=`, …) require lib.nvim and are not read.
 
 Every path-taking route resolves its target in this order:
 
-1. the explicit `[path]` argument, expanded (`~`, `$VAR`, `%VAR%`);
+1. the explicit `[path]` argument, expanded (`~`, `$VAR`, `%VAR%`) unless a file is there under exactly the typed
+   name (`$` and `%` are ordinary characters in a file name);
 2. `<cfile>` — the path under the cursor, when it names a readable file;
 3. the current buffer's own name.
 

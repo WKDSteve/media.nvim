@@ -29,6 +29,13 @@ local M = {}
 ---@param path string
 ---@return string
 local function expand_path(path)
+  -- A file or folder that is there under exactly this name keeps it: `$` and `%` are ordinary characters in a
+  -- name. Only a leading `~` is the home folder then.
+  local named = path
+  if path == "~" or path:match("^~[/\\]") then
+    named = ((vim.uv or vim.loop).os_homedir() or "~") .. path:sub(2)
+  end
+  if (vim.uv or vim.loop).fs_stat(named) then return named end
   local ok, expand = pcall(require, "lib.nvim.cross.fs.expand_path")
   if ok then return expand(path) end
   if path:sub(1, 1) == "~" then
