@@ -233,15 +233,23 @@ function M.probe(path, callback)
     end)
   end
 
+  -- The file first: without ffmpeg a path that is not there has to be named, not the missing tool. An address
+  -- (`http://…`) is no missing file; a single letter before `://` is a drive, not a scheme.
+  local address = path:match("^%a[%w+.-]+://") ~= nil
+  local stat = not address and uv.fs_stat(path) or nil
+  if not address and not stat then
+    finish(nil, "no such file: " .. path)
+    return
+  end
+
   local ffprobe = require("media.core.bin").find("ffprobe")
   if not ffprobe then
     finish(nil, "ffprobe not found — install ffmpeg, or set `bin.ffprobe`")
     return
   end
 
-  local stat = uv.fs_stat(path)
   if not stat then
-    finish(nil, "no such file: " .. path)
+    finish(nil, "only local files can be probed: " .. path)
     return
   end
 
