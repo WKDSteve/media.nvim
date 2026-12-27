@@ -131,7 +131,7 @@ three meanings:
 | --- | --- |
 | `cwd` (the default) | the working directory |
 | `cfile` | the directory of the file in the current buffer |
-| `path=<dir>` | an explicit directory |
+| `path=<dir>` | an explicit directory; `$VAR` and `%VAR%` are expanded unless a folder of exactly the typed name is there |
 
 `.git` and `node_modules` are never descended into; `hub.exclude` adds more,
 and `hub.max_entries` bounds a scan that turns out to cover a home directory.
