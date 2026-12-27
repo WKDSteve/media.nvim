@@ -77,6 +77,8 @@ function M.args(spec)
   -- seeks it to wherever it has got to and resumes, and the first sound heard
   -- is already in the right place.
   if spec.paused then argv[#argv + 1] = "--pause=yes" end
+  -- Last, and after `--`, so a file whose name begins with `-` is still a file.
+  argv[#argv + 1] = "--"
   argv[#argv + 1] = spec.path
   return argv
 end

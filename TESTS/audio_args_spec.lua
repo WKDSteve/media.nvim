@@ -30,6 +30,7 @@ return function(H)
   H.ok(H.index_of(argv, "--start=12.5"), "the offset is passed through, not rounded")
   H.eq(argv[#argv], "/tmp/clip.mp4", "the file is last, like every other argv in this plugin")
   H.before(argv, "--start=12.5", "/tmp/clip.mp4", "the seek is a flag before the file, not after")
+  H.eq(argv[#argv - 1], "--", "so a name that begins with a dash is the file, not an option")
 
   -- No offset, no `--start`: `at = nil` and `at = 0` both mean "from the
   -- beginning", which mpv already does without being told.
