@@ -280,6 +280,9 @@ end
 function M.run(action, path, opts)
   local ui = require("media.ui")
 
+  -- The text is delivered minutes later, maybe after a `:cd` or from a window with another directory.
+  if action == "text" or action == "transcribe" then path = vim.fn.fnamemodify(path, ":p") end
+
   if action == "probe" then
     ui.show_probe(path)
     return
