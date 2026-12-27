@@ -220,7 +220,7 @@ function M.start(path, opts, callback)
   --
   -- `pcall`ed: `vim.system` raises when mpv cannot be spawned at all (a
   -- `bin.mpv` that names nothing), and the caller is promised a callback.
-  local spawned, proc = pcall(vim.system, argv, {})
+  local spawned, proc = pcall(vim.system, require("media.util.start_argv")(argv), {})
   if not spawned then
     callback(
       nil,

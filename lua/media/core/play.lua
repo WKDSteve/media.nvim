@@ -84,7 +84,8 @@ local function explorer(path)
     return false, "the path contains a double quote or a control character"
   end
   local root = vim.env.SystemRoot or vim.env.windir
-  local exe = root and root:gsub("[/\\]+$", "") .. "\\explorer.exe" or "explorer.exe"
+  local exe = root and root:gsub("[/\\]+$", "") .. "\\explorer.exe"
+    or require("media.util.start_argv")({ "explorer.exe" }, { uv = true })[1]
   local uv = vim.uv or vim.loop
   local handle, err
   handle, err = uv.spawn(
@@ -124,7 +125,7 @@ local function open_as_named(path)
   else
     return false, "no way to open this file — set `player`, or install lib.nvim"
   end
-  local spawned, why = pcall(vim.system, argv, { detach = true })
+  local spawned, why = pcall(vim.system, require("media.util.start_argv")(argv), { detach = true })
   if not spawned then return false, ("could not start %s: %s"):format(argv[1], tostring(why)) end
   return true, nil
 end
@@ -145,7 +146,7 @@ function M.play(path)
     -- call. Its exit code is of no interest to anybody here, and waiting for it
     -- would block the editor for the length of the film.
     -- `pcall`ed: `vim.system` raises when the program is found and still cannot be spawned.
-    local spawned, why = pcall(vim.system, argv, {})
+    local spawned, why = pcall(vim.system, require("media.util.start_argv")(argv), {})
     if not spawned then
       return false, ("could not start %s: %s — check `player`"):format(argv[1], tostring(why))
     end

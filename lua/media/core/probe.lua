@@ -271,6 +271,7 @@ function M.probe(path, callback)
   -- cannot be spawned at all (a misconfigured `bin.ffprobe`), which would
   -- otherwise break this module's own "callback runs exactly once" promise
   -- and leave `inflight[path]` populated forever for every waiter after it.
+  argv = require("media.util.start_argv")(argv)
   local ok, spawn_err = pcall(vim.system, argv, { text = true, timeout = timeout }, function(result)
     if failed(result) then
       local stderr = (result.stderr or ""):gsub("%s+$", "")

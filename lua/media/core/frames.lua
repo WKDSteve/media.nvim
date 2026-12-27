@@ -237,6 +237,7 @@ function M.frames(path, opts, callback)
         fps = fps,
         width = width,
       })
+      argv = require("media.util.start_argv")(argv)
       running[first] = vim.system(argv, { text = true, timeout = cfg.timeout_ms }, function(result)
         running[first] = nil
         if failed(result) then

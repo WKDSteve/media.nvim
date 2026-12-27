@@ -195,7 +195,7 @@ function M.run(spec, callback)
   -- be spawned at all (a `bin[...]` that names nothing).
   local spawned, started = pcall(
     vim.system,
-    spec.argv(out_dir),
+    require("media.util.start_argv")(spec.argv(out_dir)),
     { text = true, timeout = timeout, env = spec.env },
     function(result)
       proc = nil

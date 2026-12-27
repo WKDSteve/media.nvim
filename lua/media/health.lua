@@ -44,7 +44,9 @@ local function check_version()
   -- function returns, so an asynchronous answer arrives after the section it
   -- belongs to has already been written.
   local ok, result = pcall(function()
-    return vim.system({ ffmpeg, "-hide_banner", "-version" }, { text = true }):wait(5000)
+    return vim
+      .system(require("media.util.start_argv")({ ffmpeg, "-hide_banner", "-version" }), { text = true })
+      :wait(5000)
   end)
   if not ok or type(result) ~= "table" or result.code ~= 0 then
     h_warn("ffmpeg was found but would not report its version")

@@ -301,7 +301,7 @@ function M.transcribe(wav_path, opts, callback)
   -- reaching the caller as an error.
   local spawned, started = pcall(
     vim.system,
-    argv,
+    require("media.util.start_argv")(argv),
     { text = true, timeout = timeout },
     function(result)
       proc = nil

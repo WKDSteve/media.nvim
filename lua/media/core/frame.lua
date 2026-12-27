@@ -219,6 +219,7 @@ function M.frame(path, opts, callback)
         width = width,
         cover = cover,
       })
+      argv = require("media.util.start_argv")(argv)
       vim.system(argv, { text = true, timeout = cfg.timeout_ms }, function(result)
         if failed(result) then
           local stderr = (result.stderr or ""):gsub("%s+$", "")

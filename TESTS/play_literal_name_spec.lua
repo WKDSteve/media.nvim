@@ -49,6 +49,11 @@ return function(H)
     return { pid = 1 }
   end
 
+  -- the program that is started, whatever folder of $PATH it is named in (`media.util.start_argv`)
+  local function program(argv)
+    return (argv[1]:match("[^/\\]*$"))
+  end
+
   local ok, err = pcall(function()
     local play = require("media.core.play")
     local function opened(path)
@@ -62,7 +67,7 @@ return function(H)
     local file = "$MEDIA_SPEC_PLAY.mp4"
     assert(io.open(file, "w")):close()
     local argv = opened(file)
-    H.eq(argv[1], "xdg-open", "the opener")
+    H.eq(program(argv), "xdg-open", "the opener")
     H.eq(argv[2], file, "the file of this name")
     argv = opened("$MEDIA_SPEC_PLAY.none.mp4")
     H.eq(argv[1], "ui.open", "no such file: as before")
@@ -81,7 +86,7 @@ return function(H)
       return real.stat(path)
     end
     argv = opened(unc)
-    H.eq(argv[1], "rundll32.exe", "UNC: the program")
+    H.eq(program(argv), "rundll32.exe", "UNC: the program")
     H.eq(argv[3], unc, "UNC: the path unchanged")
   end)
 

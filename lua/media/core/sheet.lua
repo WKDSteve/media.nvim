@@ -156,6 +156,7 @@ function M.sheet(path, opts, callback)
         duration = probe.duration,
         keyframes_only = probe.duration > KEYFRAME_ONLY_ABOVE,
       })
+      argv = require("media.util.start_argv")(argv)
       vim.system(argv, { text = true, timeout = cfg.sheet.timeout_ms }, function(result)
         if failed(result) then
           local stderr = (result.stderr or ""):gsub("%s+$", "")
