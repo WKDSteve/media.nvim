@@ -249,7 +249,9 @@ function M.check()
     if chosen then
       h_ok(('engine = "auto" → %s'):format(chosen.id))
     else
-      h_info('engine = "auto": nothing ready yet — ' .. tostring(why))
+      h_info(
+        'engine = "auto": nothing ready yet — ' .. require("media.util.start_text").text(why)
+      )
     end
   end
 

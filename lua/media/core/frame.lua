@@ -220,14 +220,18 @@ function M.frame(path, opts, callback)
         cover = cover,
       })
       argv = require("media.util.start_argv")(argv)
-      vim.system(argv, { text = true, timeout = cfg.timeout_ms }, function(result)
-        if failed(result) then
-          local stderr = (result.stderr or ""):gsub("%s+$", "")
-          done(stderr ~= "" and stderr or exit_message("ffmpeg", result.code, result.signal))
-          return
+      require("media.util.start_text").system(
+        argv,
+        { text = true, timeout = cfg.timeout_ms },
+        function(result)
+          if failed(result) then
+            local stderr = (result.stderr or ""):gsub("%s+$", "")
+            done(stderr ~= "" and stderr or exit_message("ffmpeg", result.code, result.signal))
+            return
+          end
+          done(nil)
         end
-        done(nil)
-      end)
+      )
     end, callback, { priority = opts.priority })
   end)
   return handle

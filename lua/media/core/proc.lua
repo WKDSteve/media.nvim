@@ -126,7 +126,9 @@ function M.stop(proc)
     -- between a reader and silence, and a second is a price worth paying
     -- there — the alternative measured out as sound that never stops.
     pcall(function()
-      vim.system(require("media.util.start_argv")(M.taskkill_argv(proc.pid)), {}):wait(2000)
+      require("media.util.start_text")
+        .system(require("media.util.start_argv")(M.taskkill_argv(proc.pid)), {})
+        :wait(2000)
     end)
     return
   end

@@ -25,7 +25,7 @@
 --- **`detach` is not used, and must not be** — the reason is in
 --- `media.core.play`'s header: on Windows `jobstart(argv, { detach = true })`
 --- never starts a console program at all, and `mpv` resolves through a `.COM`
---- console wrapper. `vim.system(argv, {})` unawaited is the form that works.
+--- console wrapper. `require("media.util.start_text").system(argv, {})` unawaited is the form that works.
 ---
 --- **The window may open behind the terminal.** Windows only lets a process
 --- foreground a window if it (or its ancestor) already owns the foreground,
@@ -209,7 +209,9 @@ function M.start(path, opts)
   end)
   if not spawned then
     return nil,
-      ("could not start mpv: %s — install it, or check `bin.mpv`"):format(tostring(proc))
+      ("could not start mpv: %s — install it, or check `bin.mpv`"):format(
+        require("media.util.start_text").text(proc)
+      )
   end
 
   handle = {

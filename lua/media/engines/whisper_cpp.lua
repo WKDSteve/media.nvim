@@ -343,7 +343,7 @@ function M.transcribe(wav_path, opts, callback)
       finish(
         nil,
         ('could not start whisper-cli: %s — install whisper.cpp, or check `bin["whisper-cli"]`'):format(
-          tostring(started)
+          require("media.util.start_text").text(started)
         )
       )
     end)

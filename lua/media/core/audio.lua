@@ -224,7 +224,9 @@ function M.start(path, opts, callback)
   if not spawned then
     callback(
       nil,
-      ("could not start mpv: %s — audio disabled, playback stays silent"):format(tostring(proc))
+      ("could not start mpv: %s — audio disabled, playback stays silent"):format(
+        require("media.util.start_text").text(proc)
+      )
     )
     return
   end

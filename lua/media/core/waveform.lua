@@ -131,14 +131,18 @@ local function render(mode, path, opts, callback)
         colors = colors,
       })
       argv = require("media.util.start_argv")(argv)
-      vim.system(argv, { text = true, timeout = cfg.waveform.timeout_ms }, function(result)
-        if failed(result) then
-          local stderr = (result.stderr or ""):gsub("%s+$", "")
-          done(stderr ~= "" and stderr or exit_message("ffmpeg", result.code, result.signal))
-          return
+      require("media.util.start_text").system(
+        argv,
+        { text = true, timeout = cfg.waveform.timeout_ms },
+        function(result)
+          if failed(result) then
+            local stderr = (result.stderr or ""):gsub("%s+$", "")
+            done(stderr ~= "" and stderr or exit_message("ffmpeg", result.code, result.signal))
+            return
+          end
+          done(nil)
         end
-        done(nil)
-      end)
+      )
     end, callback)
   end)
   return handle

@@ -10,7 +10,7 @@
 --- `jobstart(argv, { detach = true })` never runs a *console* program at all:
 --- libuv's `DETACHED_PROCESS` leaves the child without standard handles, and an
 --- interpreter exits before its first statement — while `jobstart` still
---- returns a valid job id, so it looks like success. `vim.system(argv, {})`
+--- returns a valid job id, so it looks like success. `require("media.util.start_text").system(argv, {})`
 --- without waiting is the form that works for both console and GUI players.
 ---
 --- **The player's window will open behind the terminal, and that is not a bug
@@ -126,7 +126,10 @@ local function open_as_named(path)
     return false, "no way to open this file — set `player`, or install lib.nvim"
   end
   local spawned, why = pcall(vim.system, require("media.util.start_argv")(argv), { detach = true })
-  if not spawned then return false, ("could not start %s: %s"):format(argv[1], tostring(why)) end
+  if not spawned then
+    return false,
+      ("could not start %s: %s"):format(argv[1], require("media.util.start_text").text(why))
+  end
   return true, nil
 end
 
@@ -148,7 +151,11 @@ function M.play(path)
     -- `pcall`ed: `vim.system` raises when the program is found and still cannot be spawned.
     local spawned, why = pcall(vim.system, require("media.util.start_argv")(argv), {})
     if not spawned then
-      return false, ("could not start %s: %s — check `player`"):format(argv[1], tostring(why))
+      return false,
+        ("could not start %s: %s — check `player`"):format(
+          argv[1],
+          require("media.util.start_text").text(why)
+        )
     end
     return true, nil
   end

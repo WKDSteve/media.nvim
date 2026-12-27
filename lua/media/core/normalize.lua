@@ -111,7 +111,7 @@ function M.normalize(path, callback)
     queued = require("media.core.cache").ensure(out, function(done, tmp)
       local argv = M.args({ ffmpeg = bin, path = path, out = tmp })
       argv = require("media.util.start_argv")(argv)
-      running[out] = vim.system(
+      running[out] = require("media.util.start_text").system(
         argv,
         { text = true, timeout = cfg.transcribe.normalize_timeout_ms },
         function(result)

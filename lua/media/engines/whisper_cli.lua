@@ -227,7 +227,13 @@ function M.run(spec, callback)
   if not spawned then
     remove_dir(out_dir)
     vim.schedule(function()
-      finish(nil, ("could not start %s: %s"):format(spec.label, tostring(started)))
+      finish(
+        nil,
+        ("could not start %s: %s"):format(
+          spec.label,
+          require("media.util.start_text").text(started)
+        )
+      )
     end)
     return job
   end

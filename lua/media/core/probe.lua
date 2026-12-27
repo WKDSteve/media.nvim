@@ -289,7 +289,7 @@ function M.probe(path, callback)
     cache[path] = { mtime = stat.mtime and stat.mtime.sec or 0, probe = probe }
     finish(probe, nil)
   end)
-  if not ok then finish(nil, tostring(spawn_err)) end
+  if not ok then finish(nil, require("media.util.start_text").text(spawn_err)) end
 end
 
 --- Drop everything remembered about probed files.

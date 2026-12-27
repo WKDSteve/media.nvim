@@ -238,33 +238,37 @@ function M.frames(path, opts, callback)
         width = width,
       })
       argv = require("media.util.start_argv")(argv)
-      running[first] = vim.system(argv, { text = true, timeout = cfg.timeout_ms }, function(result)
-        running[first] = nil
-        if failed(result) then
+      running[first] = require("media.util.start_text").system(
+        argv,
+        { text = true, timeout = cfg.timeout_ms },
+        function(result)
+          running[first] = nil
+          if failed(result) then
+            for _, tout in ipairs(tmp_outs) do
+              uv.fs_unlink(tout)
+            end
+            local stderr = (result.stderr or ""):gsub("%s+$", "")
+            done(stderr ~= "" and stderr or exit_message("ffmpeg", result.code, result.signal))
+            return
+          end
+          -- Promote the leading run that actually exists, mirroring
+          -- `existing_prefix` below: ffmpeg stops writing at end of stream, so a
+          -- gap here is where the run ended, not damage. Each rename is atomic,
+          -- so a reader following along mid-promotion sees a complete earlier
+          -- run or this one, never a half-written frame from either.
+          for i, tout in ipairs(tmp_outs) do
+            if uv.fs_stat(tout) then
+              uv.fs_rename(tout, outs[i])
+            else
+              break
+            end
+          end
           for _, tout in ipairs(tmp_outs) do
             uv.fs_unlink(tout)
           end
-          local stderr = (result.stderr or ""):gsub("%s+$", "")
-          done(stderr ~= "" and stderr or exit_message("ffmpeg", result.code, result.signal))
-          return
+          done(nil)
         end
-        -- Promote the leading run that actually exists, mirroring
-        -- `existing_prefix` below: ffmpeg stops writing at end of stream, so a
-        -- gap here is where the run ended, not damage. Each rename is atomic,
-        -- so a reader following along mid-promotion sees a complete earlier
-        -- run or this one, never a half-written frame from either.
-        for i, tout in ipairs(tmp_outs) do
-          if uv.fs_stat(tout) then
-            uv.fs_rename(tout, outs[i])
-          else
-            break
-          end
-        end
-        for _, tout in ipairs(tmp_outs) do
-          uv.fs_unlink(tout)
-        end
-        done(nil)
-      end)
+      )
     end, function(_, err)
       queued_render = nil
       if err then
