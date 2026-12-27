@@ -99,6 +99,36 @@ local function explorer(path)
   return true, nil
 end
 
+--- Whether `vim.ui.open` would open another file than `path`: it expands `$NAME` (and a leading `~`) in whatever
+--- does not look like a URI to it, also when a file of exactly this name is there.
+---@param path string
+---@return boolean
+local function rewritten_by_ui_open(path)
+  if path:match("%w+:") then return false end
+  if not path:find("$", 1, true) and path:sub(1, 1) ~= "~" then return false end
+  return (vim.uv or vim.loop).fs_stat(path) ~= nil
+end
+
+--- Hand `path` to the system's opener as it is, without the expansion of `vim.ui.open`.
+---@param path string
+---@return boolean ok
+---@return string|nil err
+local function open_as_named(path)
+  local argv
+  if vim.fn.has("win32") == 1 then
+    argv = { "rundll32.exe", "url.dll,FileProtocolHandler", path }
+  elseif vim.fn.has("mac") == 1 then
+    argv = { "open", path }
+  elseif vim.fn.executable("xdg-open") == 1 then
+    argv = { "xdg-open", path }
+  else
+    return false, "no way to open this file — set `player`, or install lib.nvim"
+  end
+  local spawned, why = pcall(vim.system, argv, { detach = true })
+  if not spawned then return false, ("could not start %s: %s"):format(argv[1], tostring(why)) end
+  return true, nil
+end
+
 --- Play `path`, in a configured player or in whatever the system opens it with.
 ---@param path string
 ---@return boolean ok
@@ -130,6 +160,7 @@ function M.play(path)
     path = vim.fn.fnamemodify(path, ":p"):gsub("/", "\\")
     if workstation() then return explorer(path) end
   end
+  if rewritten_by_ui_open(path) then return open_as_named(path) end
   if type(vim.ui.open) == "function" then
     -- not its default command on Windows, which reads the path as command text
     if vim.fn.has("win32") == 1 then
