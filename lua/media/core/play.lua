@@ -64,6 +64,41 @@ function M.reset()
   if ok and type(name) == "string" then executable.clear(name) end
 end
 
+--- Whether this is the machine that opens files with explorer.exe: `NVIM_MACHINE_ROLE`, read as
+--- `lib.nvim.cross.machine_role` reads it (any case, blanks around it ignored).
+---@return boolean
+local function workstation()
+  return vim.trim((vim.uv or vim.loop).os_getenv("NVIM_MACHINE_ROLE") or ""):lower()
+    == "workstation"
+end
+
+--- Hand `path` (absolute, backslashed) to explorer.exe, as `lib.nvim.cross.open_default` does there. It wants quotes
+--- around the path, or it cuts it at a comma; a spawn that adds its own quotes would break that, so this one is
+--- verbatim.
+---@param path string
+---@return boolean ok
+---@return string|nil err
+local function explorer(path)
+  -- a name Windows cannot have, and one that would end the quotes
+  if path:find('["%c]') then
+    return false, "the path contains a double quote or a control character"
+  end
+  local root = vim.env.SystemRoot or vim.env.windir
+  local exe = root and root:gsub("[/\\]+$", "") .. "\\explorer.exe" or "explorer.exe"
+  local uv = vim.uv or vim.loop
+  local handle, err
+  handle, err = uv.spawn(
+    exe,
+    { args = { '"' .. path .. '"' }, verbatim = true, detached = true },
+    function()
+      if handle and not handle:is_closing() then handle:close() end
+    end
+  )
+  if not handle then return false, ("%s did not start: %s"):format(exe, tostring(err)) end
+  handle:unref()
+  return true, nil
+end
+
 --- Play `path`, in a configured player or in whatever the system opens it with.
 ---@param path string
 ---@return boolean ok
@@ -86,12 +121,15 @@ function M.play(path)
   local ok_open, open_default = pcall(require, "lib.nvim.cross.open_default")
   if ok_open then return open_default(path) end
 
+  local opts
+  if vim.fn.has("win32") == 1 and not path:match("^%a[%w+.-]+:") then
+    path = vim.fn.fnamemodify(path, ":p"):gsub("/", "\\")
+    if workstation() then return explorer(path) end
+  end
   if type(vim.ui.open) == "function" then
-    local opts
+    -- not its default command on Windows, which reads the path as command text
     if vim.fn.has("win32") == 1 then
-      -- not its default command there, which reads the path as command text
       opts = { cmd = { "rundll32.exe", "url.dll,FileProtocolHandler" } }
-      path = vim.fn.fnamemodify(path, ":p"):gsub("/", "\\")
     end
     local ok = pcall(vim.ui.open, path, opts)
     return ok, ok and nil or "vim.ui.open failed"
