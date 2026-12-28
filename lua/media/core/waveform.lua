@@ -59,7 +59,7 @@ function M.args(spec)
     "-loglevel",
     "error",
     "-i",
-    spec.path,
+    require("media.util.file_arg")(spec.path),
     "-filter_complex",
     filter,
     "-frames:v",

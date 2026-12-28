@@ -262,7 +262,7 @@ function M.probe(path, callback)
     "json",
     "-show_format",
     "-show_streams",
-    path,
+    require("media.util.file_arg")(path),
   }
 
   local timeout = require("media.config").get().timeout_ms

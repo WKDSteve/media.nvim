@@ -71,7 +71,7 @@ function M.args(spec)
   end
 
   argv[#argv + 1] = "-i"
-  argv[#argv + 1] = spec.path
+  argv[#argv + 1] = require("media.util.file_arg")(spec.path)
 
   local filters = { ("fps=%s"):format(spec.fps) }
   if spec.width and spec.width > 0 then

@@ -86,7 +86,7 @@ function M.args(spec)
 
   return vim.list_extend(argv, {
     "-i",
-    spec.path,
+    require("media.util.file_arg")(spec.path),
     "-vf",
     filter,
     "-frames:v",

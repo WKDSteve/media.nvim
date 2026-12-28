@@ -63,7 +63,7 @@ function M.args(spec)
   end
 
   argv[#argv + 1] = "-i"
-  argv[#argv + 1] = spec.path
+  argv[#argv + 1] = require("media.util.file_arg")(spec.path)
 
   if spec.cover then
     -- The first video stream by explicit selection: a file with cover art

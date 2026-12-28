@@ -36,7 +36,7 @@ function M.args(spec)
     "-loglevel",
     "error",
     "-i",
-    spec.path,
+    require("media.util.file_arg")(spec.path),
     -- No picture in the output, one channel, the sample rate whisper.cpp's
     -- models were trained on.
     "-vn",
