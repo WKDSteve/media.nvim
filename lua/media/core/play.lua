@@ -133,6 +133,17 @@ local function open_as_named(path)
   return true, nil
 end
 
+--- `path` so that a program reads it as a file: `-take.wav` is an option to it, `10:30.mp4` a protocol. A colon is
+--- only taken for a part of the name when that file is there; `file:/tmp/a.mp4` stays the address it is.
+---@param path string
+---@param windows boolean
+---@return string
+local function as_file(path, windows)
+  local named = require("media.util.file_arg")(path, windows)
+  if named == path or path:sub(1, 1) == "-" then return named end
+  return (vim.uv or vim.loop).fs_lstat(named) and named or path
+end
+
 --- Play `path`, in a configured player or in whatever the system opens it with.
 ---@param path string
 ---@return boolean ok
@@ -142,9 +153,11 @@ function M.play(path)
 
   local argv, err = M.player()
   if err then return false, err end
+  local windows = vim.fn.has("win32") == 1
+  local named = as_file(path, windows)
 
   if argv then
-    argv[#argv + 1] = path
+    argv[#argv + 1] = named
     -- Deliberately not awaited: the point is that the player outlives this
     -- call. Its exit code is of no interest to anybody here, and waiting for it
     -- would block the editor for the length of the film.
@@ -160,20 +173,22 @@ function M.play(path)
     return true, nil
   end
 
+  -- The whole path and not `./`: `vim.ui.open` normalizes that away again. Windows is left alone, its openers get
+  -- the whole path below and in lib.nvim.
+  if named ~= path and not windows then path = vim.fn.fnamemodify(named, ":p") end
+
   local ok_open, open_default = pcall(require, "lib.nvim.cross.open_default")
   if ok_open then return open_default(path) end
 
   local opts
-  if vim.fn.has("win32") == 1 and not path:match("^%a[%w+.-]+:") then
+  if windows and not path:match("^%a[%w+.-]+:") then
     path = vim.fn.fnamemodify(path, ":p"):gsub("/", "\\")
     if workstation() then return explorer(path) end
   end
   if rewritten_by_ui_open(path) then return open_as_named(path) end
   if type(vim.ui.open) == "function" then
     -- not its default command on Windows, which reads the path as command text
-    if vim.fn.has("win32") == 1 then
-      opts = { cmd = { "rundll32.exe", "url.dll,FileProtocolHandler" } }
-    end
+    if windows then opts = { cmd = { "rundll32.exe", "url.dll,FileProtocolHandler" } } end
     local ok = pcall(vim.ui.open, path, opts)
     return ok, ok and nil or "vim.ui.open failed"
   end
