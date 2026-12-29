@@ -52,6 +52,7 @@ lua/media/
     menu.lua            -- the same actions on the right mouse button
     tree.lua            -- badge, preview and actions in a tree view
   util/
+    file_arg.lua        -- a file name that ffmpeg, ffprobe or a player cannot read as an option or a protocol
     notify.lua          -- messages with the plugin's name
     waiters.lua         -- answering everyone who waits for one result
     write.lua           -- writing a text file

@@ -173,9 +173,11 @@ function M.play(path)
     return true, nil
   end
 
-  -- The whole path and not `./`: `vim.ui.open` normalizes that away again. Windows is left alone, its openers get
-  -- the whole path below and in lib.nvim.
-  if named ~= path and not windows then path = vim.fn.fnamemodify(named, ":p") end
+  -- The whole path and not `./`: `vim.ui.open` normalizes that away again, also when the caller wrote it. Windows is
+  -- left alone, its openers get the whole path below and in lib.nvim.
+  if not windows and (named ~= path or path:match("^%./")) then
+    path = vim.fn.fnamemodify(named, ":p")
+  end
 
   local ok_open, open_default = pcall(require, "lib.nvim.cross.open_default")
   if ok_open then return open_default(path) end

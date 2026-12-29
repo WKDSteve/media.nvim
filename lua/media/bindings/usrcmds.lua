@@ -85,10 +85,12 @@ end
 
 --- The path a command acts on when it was given none.
 ---@param explicit string|nil
+---@param action string|nil  # `play` gets the path as typed: `media.core.play` tells a file from an address itself.
 ---@return string|nil
-function M.resolve_path(explicit)
+function M.resolve_path(explicit, action)
   if explicit and explicit ~= "" then
-    return require("media.util.file_arg")(expand_path(explicit))
+    local path = expand_path(explicit)
+    return action == "play" and path or require("media.util.file_arg")(path)
   end
   return require("media.bindings.keymaps").target()
 end
@@ -569,9 +571,10 @@ end
 ---@internal
 ---@param ctx table
 ---@param verb string
+---@param action string|nil
 ---@return string|nil
-local function require_path(ctx, verb)
-  local path = M.resolve_path(ctx.args and ctx.args.path)
+local function require_path(ctx, verb, action)
+  local path = M.resolve_path(ctx.args and ctx.args.path, action)
   if not path then
     say(("%s: no file given, and none under the cursor"):format(verb), vim.log.levels.WARN)
     return nil
@@ -738,7 +741,7 @@ function M.register()
         args = path_arg,
         desc = "Play in an external player  :Media play [path]",
         run = function(ctx)
-          local path = require_path(ctx, "Media play")
+          local path = require_path(ctx, "Media play", "play")
           if path then M.run("play", path) end
         end,
       },
@@ -950,7 +953,7 @@ function M.register_fallback()
       M.bare(sub)
       return
     end
-    local path = M.resolve_path(cmd.fargs[2])
+    local path = M.resolve_path(cmd.fargs[2], sub)
     if sub == "cache" then
       say(("%d cached still(s) removed"):format(require("media").clear_cache()))
       return
