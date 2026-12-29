@@ -27,6 +27,7 @@
 -- `on_exit`, a fast event context, where a first `require` can fail.
 local exit_message = require("media.core.proc").exit_message
 local failed = require("media.core.proc").failed
+local file_arg = require("media.util.file_arg")
 local answer = require("media.util.waiters").answer
 
 local M = {}
@@ -262,7 +263,7 @@ function M.probe(path, callback)
     "json",
     "-show_format",
     "-show_streams",
-    path,
+    file_arg(path),
   }
 
   local timeout = require("media.config").get().timeout_ms

@@ -32,6 +32,7 @@
 -- `on_exit`, a fast event context, where a first `require` can fail.
 local exit_message = require("media.core.proc").exit_message
 local failed = require("media.core.proc").failed
+local file_arg = require("media.util.file_arg")
 
 local M = {}
 
@@ -86,7 +87,7 @@ function M.args(spec)
 
   return vim.list_extend(argv, {
     "-i",
-    spec.path,
+    file_arg(spec.path),
     "-vf",
     filter,
     "-frames:v",

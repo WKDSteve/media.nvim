@@ -28,6 +28,7 @@
 -- `on_exit`, a fast event context, where a first `require` can fail.
 local exit_message = require("media.core.proc").exit_message
 local failed = require("media.core.proc").failed
+local file_arg = require("media.util.file_arg")
 
 local M = {}
 
@@ -63,7 +64,7 @@ function M.args(spec)
   end
 
   argv[#argv + 1] = "-i"
-  argv[#argv + 1] = spec.path
+  argv[#argv + 1] = file_arg(spec.path)
 
   if spec.cover then
     -- The first video stream by explicit selection: a file with cover art

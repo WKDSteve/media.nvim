@@ -14,6 +14,7 @@
 -- `on_exit`, a fast event context, where a first `require` can fail.
 local exit_message = require("media.core.proc").exit_message
 local failed = require("media.core.proc").failed
+local file_arg = require("media.util.file_arg")
 
 local M = {}
 
@@ -36,7 +37,7 @@ function M.args(spec)
     "-loglevel",
     "error",
     "-i",
-    spec.path,
+    file_arg(spec.path),
     -- No picture in the output, one channel, the sample rate whisper.cpp's
     -- models were trained on.
     "-vn",
