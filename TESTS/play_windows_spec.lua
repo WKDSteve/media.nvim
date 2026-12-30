@@ -84,7 +84,8 @@ return function(H)
       H.ok(seen[1][3]:find("a&b.mp4", 1, true), "windows: unchanged")
     else
       H.eq(seen[1][1], "xdg-open", "linux: as before")
-      H.eq(seen[1][2], path, "linux: the path")
+      -- (the test plays Linux on Windows too: Neovim 0.13 spells the path with `/` there, `getcwd()` with `\`)
+      H.eq(vim.fs.normalize(seen[1][2]), vim.fs.normalize(path), "linux: the path")
     end
   end
 
